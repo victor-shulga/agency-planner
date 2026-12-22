@@ -76,11 +76,11 @@ def facts(data: str, year: str, today: str, rep_year: str) -> dict:
     per = f"{MN[win[0] % 12]} {win[0] // 12} – {MN[last % 12]} {last // 12}"
     n1 = lambda x: str(x).replace(".", ",")
     return dict(X=X, R=R, tot=tot, life=life, churn=churn, left=left, fee=fee, now=now, cohorts=cohorts(cl, first_m, last), rep_year=rep_year,
-                point_a={"period": per, "revenue": round(rev), "existing": round(rev - new_rev), "existing_clients": len(old), "new_rev": round(new_rev),
+                point_a={"period": per, "revenue": X["fact12"], "other": X["fact12"] - round(rev), "existing": round(rev - new_rev), "existing_clients": len(old), "new_rev": round(new_rev),
                          "new_clients": len(new), "fee_new": fee, "lifetime_all": life, "calls": tot["deals"], "replies": tot["leads"], "props": tot["props"],
                          "churn_month_pct": churn, "active_clients": len(now), "ltv": round(fee * life), "mrr_now": round(sum(now.values())),
                          "base_monthly": [m["keep"] + m["up"] - m["dn"] for m in X["months"]]},
-                rows=[["Виручка за 12 міс", usd(rev), "f"], ["Від наявних клієнтів", f"{usd(rev - new_rev)} · клієнтів {len(old)}", "f"],
+                rows=[["Виручка за 12 міс", usd(X["fact12"]), "f"], ["Від наявних клієнтів", f"{usd(rev - new_rev)} · клієнтів {len(old)}", "f"],
                       ["Від нових клієнтів", f"{usd(new_rev)} · клієнтів {len(new)}", "f"],
                       ["Активні клієнти", f"{len(now)}, разом {usd(sum(now.values()))} на місяць", "f"],
                       ["Чек нового клієнта", f"{usd(fee)} на місяць", "f"], ["Скільки платить клієнт", f"{n1(life)} міс", "f"],

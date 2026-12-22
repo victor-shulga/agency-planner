@@ -34,6 +34,7 @@
  "point_a": {
   "period": "гру 2025 – лис 2026",
   "revenue": 1550100,
+  "other": 0,
   "existing": 979500,
   "existing_clients": 11,
   "new_rev": 570600,

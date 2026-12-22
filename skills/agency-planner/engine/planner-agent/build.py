@@ -193,7 +193,8 @@ def am_forecast(dirp, year, today):
         r["tot"] = r["keep"] + r["course"] + r["new"] + r["up"] - r["dn"]
         r["vtot"] = r["vkeep"] + r["course"] + r["new"] + r["up"] - r["dn"]   # if every client the owner marked «лишається» stays
     S12 = [round(surv(k), 3) for k in range(13)]
-    return dict(S12=S12, ret_rate=round(ret_rate, 2), ret_rev=round(ret_rev), ret_n=len(ret), new_n=len(new12), months=mo, course_hist={_ym(m): round(v) for m, v in sorted(course.items())}, cohort=cohort, new_rate=round(rate, 2), new_rev=round(rev_new), surv=[round(v, 3) for v in S[:25]], S48=[round(v, 4) for v in S[:49]],
+    fact12 = sum(v for mm in [*fact.values(), course] for m, v in mm.items() if last - 11 <= m <= last)
+    return dict(S12=S12, fact12=round(fact12), ret_rate=round(ret_rate, 2), ret_rev=round(ret_rev), ret_n=len(ret), new_n=len(new12), months=mo, course_hist={_ym(m): round(v) for m, v in sorted(course.items())}, cohort=cohort, new_rate=round(rate, 2), new_rev=round(rev_new), surv=[round(v, 3) for v in S[:25]], S48=[round(v, 4) for v in S[:49]],
                 n_rec=len(rec), last_closed=_ym(last))
 
 
@@ -696,6 +697,11 @@ def check_target(d: dict) -> None:
     X = d.get("amf")
     if not X and not d["plan_cfg"].get("forecast_ask"):   # without a forecast the planner cannot say how far the plan is
         bad.append("no forecast: set plan.am_data (P&L by month per client) or plan.forecast_ask (what to get from the owner)")
+    A = d["A"]
+    if X and abs(A["revenue"] - X["fact12"]) > 1:   # typed totals go stale when the P&L is edited later
+        bad.append(f"point_a.revenue={A['revenue']:,} but fact.csv has {X['fact12']:,} for the last 12 closed months: update point A")
+    if abs(A["existing"] + A["new_rev"] + A.get("other", 0) - A["revenue"]) > 2:
+        bad.append(f"point A does not add up: existing {A['existing']:,} + new {A['new_rev']:,} + other {A.get('other', 0):,} != revenue {A['revenue']:,}")
     if X:
         fc, goal = sum(m["tot"] for m in X["months"]), G["contracted"] + G["new_sales"]
         if fc < goal:
