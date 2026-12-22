@@ -128,7 +128,7 @@
    "proposal": 4
   },
   "pa_call_to_client": 17,
-  "cap": 25,
+  "cap": 24,
   "churn_month_pct": 6.5,
   "am_data": "planner-agent/sample",
   "report": {
