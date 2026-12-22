@@ -44,7 +44,7 @@ It counts revenue, active clients, fee, lifetime, churn, cohorts and the convers
 Write the answers into `config/<slug>.json`. The shape of each block is in `config/sample.json`.
 
 1. **Goal**: revenue for the year (`goal.total`, through `start.py --goal`), margin floor (`goal.margin_floor`), margin today (`point_a.gm`, `margin`, `margin_src`).
-2. **Channels**: each channel in `plan.channels` has a `todo`. Ask how many actions a year they really do (`pace_year`), minutes per action (`min_action`; nobody knows = `null`, the page then says «не міряли»), money spent per won client for paid channels (`cac` = spend for the period / won clients), set `c1` = leads / actions × 100, check `share` (must add up to 100), delete `todo`. A new channel without history gets `ask` with what must be connected.
+2. **Channels**: each channel in `plan.channels` has a `todo`. Ask how many actions a year they really do (`pace_year`), minutes per action (`min_action`; nobody knows = `null`, the page then says «не міряли»), money spent per won client for paid channels (`cac` = spend for the period / won clients), set `c1` = leads / actions × 100, check `share` (must add up to 100), delete `todo`. A new channel without history gets `ask` with what must be connected; until then it brings 0 leads into the plan, whatever conversions are typed.
 3. **Offers and limits**: `plan.managed.fee` (the fee of a new client in the plan: the fact, or the new minimum if the owner has already decided on it), `lifetime`, upsells a month (`plan.upsell.monthly`), one-off sales (`plan.mane.monthly`), the largest number of clients at once (`plan.cap`, required).
 4. **Team**: `team.zones` with the same `role` values as in the sample, hours a week per client (`team.delivery_h_per_client`), clients one person can hold (`team.risk.clients`: [comfortable, limit]). Hours unknown: leave the field out and put measuring them into the action plan.
 5. **Open deals**: `pipeline`. None: leave it out.
@@ -68,7 +68,7 @@ Add the closed month to `fact.csv`, update `report.json` and `forecast.csv`, run
 ## Hard rules
 
 - A number without a source is not typed in. Not measured = «не міряли» on the page and a step in the action plan.
-- A conversion more than 10 points away from the CRM needs `targets.<step>` with who decided it and why. This is what `--check` enforces; do not write a reason the owner did not give.
+- A conversion more than 10 points away from the CRM (for `c1`, action to lead: more than 30% away from leads / actions) needs `targets.<step>` with who decided it and why. This is what `--check` enforces; do not write a reason the owner did not give.
 - An assumption is called «припущення» with its reason, and you name it aloud when you show the page.
 - The page and the data hold client names and money. Never publish them, never commit them, never send them anywhere.
 - Do not recount the page's numbers by hand in chat: read them from `planner-agent/state/<slug>.json`.

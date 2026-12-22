@@ -353,7 +353,7 @@ $('#sub').innerHTML=`${L.goal_who}: ${usd(G.new_sales)} нових продаж�
    const rowsT=(head,rows)=>`<table class="rowcards"><thead><tr>${head.map((h,i)=>`<th${i&&i<head.length-1?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.filter(r=>!/NaN/.test(r.join(''))).map(r=>`<tr>${r.map((x,i)=>`<td${i&&i<r.length-1?' class="n"':i?' class="small"':' class="k"'}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
    // first clause visible, the rest behind ⓘ
    const tipT=x=>{x=String(x||'');const m=x.match(/^[^;(]{0,70}/)[0].trim();return m.length<x.length?esc(m)+'… <button class="info-btn" type="button" aria-label="Звідки">i<span class="info-pop" style="left:auto;right:0">'+esc(x)+'</span></button>':esc(x)};
-   const FT=c=>{const f=c.rep,t=Object.values(c.targets||{});return [f&&(f.leads||f.deals)?`факт 2026: ${f.leads} лідів → ${f.deals} угод → ${f.props} пропозицій → ${f.won} клієнтів`:(c.ask||c.fact),...t.map(x=>'ціль: '+x)].join('; ')};
+   const FT=c=>{const f=c.rep,t=Object.values(c.targets||{});return [f&&(f.leads||f.deals)?`факт 2026: ${f.leads} лідів → ${f.deals} угод → ${f.props} пропозицій → ${f.won} клієнтів`:(c.ask||c.fact),...t.map(x=>/^припущення/.test(x)?x:'ціль: '+x)].join('; ')};
    const byCh=(f,prev,src)=>rowsT(['Канал','Кількість','Конверсія','Джерело'],C3.map(c=>[esc(c.name),nf(f(c)),prev?pcf(f(c)/prev(c)):'—',tipT(src(c))]));
    const DARK={t:'Покази',v:k(imp+ppl),d:`<p>Дарк-фаннел: люди бачать пости, пошук і листи, але в CRM цього не видно. Тут не рахуємо конверсію, лише обсяг.</p>`+rowsT(['Канал','Кількість','Що це'],C3.filter(c=>IMP(c)||PPL(c)||tp(c).imp_unknown).map(c=>[esc(c.name),tp(c).imp_unknown?'?':k(IMP(c)||PPL(c)),tp(c).imp_unknown?esc(tp(c).imp_unknown):IMP(c)?(tp(c).imp_src?esc(tp(c).imp_src):`${nf(AY(c))} × ${esc(tp(c).imp_what)} (припущення)`):`${esc(c.action)}: людей, яким пишемо чи яких просимо`]))};
    const SEG=[
@@ -408,9 +408,9 @@ $('#sub').innerHTML=`${L.goal_who}: ${usd(G.new_sales)} нових продаж�
   const SRC=c=>{const f=c.rep,o=[],tg=Object.values(c.targets||{});
    if(f&&(f.leads||f.deals))o.push(`факт ${D.plan_cfg.report?D.plan_cfg.report.year:''}`);
    else if(c.fact_src)o.push('факт');else if(c.bench_src)o.push('бенчмарк');
-   if(tg.length)o.push('ціль');
+   if(tg.some(v=>!/^припущення/.test(v)))o.push('ціль');if(tg.some(v=>/^припущення/.test(v)))o.push('припущення');
    if(c.ask)o.push(`<span style="color:#C24235">${f&&(f.leads||f.deals)?'уточнити':'немає даних'}</span>`);
-   const pop=[f&&(f.leads||f.deals)?`<b>Факт дашборда:</b> ${f.leads} лідів → ${f.deals} угод → ${f.props} пропозицій → ${f.won} клієнтів`:'',...tg.map(v=>`<b>Ціль:</b> ${esc(v)}`),c.fact_src?`<b>Факт:</b> ${esc(c.fact_src)}`:'',c.bench_src?`<b>Бенчмарк:</b> ${esc(c.bench_src)}`:'',c.ask?`<b>Що зробити:</b> ${esc(c.ask)}`:''].filter(Boolean).join('<br><br>');
+   const pop=[f&&(f.leads||f.deals)?`<b>Факт дашборда:</b> ${f.leads} лідів → ${f.deals} угод → ${f.props} пропозицій → ${f.won} клієнтів`:'',...tg.map(v=>/^припущення/.test(v)?`<b>Припущення:</b> ${esc(v.replace(/^припущення:?\s*/,''))}`:`<b>Ціль:</b> ${esc(v)}`),c.fact_src?`<b>Факт:</b> ${esc(c.fact_src)}`:'',c.bench_src?`<b>Бенчмарк:</b> ${esc(c.bench_src)}`:'',c.ask?`<b>Що зробити:</b> ${esc(c.ask)}`:''].filter(Boolean).join('<br><br>');
    return `<span>${o.join(' + ')||esc(c.fact)}`+(pop?`<button class="info-btn" type="button" aria-label="Звідки цифри">i<span class="info-pop" style="left:auto;right:0">${pop}</span></button>`:'')+'</span>'};
   const ASK=C2.filter(c=>c.ask);
   const R1=x=>x>0&&x<1?String(Math.round(x*10)/10).replace('.',','):nf(Math.round(x));  // 0,8 client, not 1

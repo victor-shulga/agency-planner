@@ -533,7 +533,7 @@ def build_target(cfg: dict) -> dict:
         row["work_m"] = round(work / 12, 1) if c["min_action"] else 0
         # forward: what the real pace brings (actions a year × conversions), next to what the deals need (backward above)
         py = c.get("pace_year") or (c.get("pace_per_week", 0) * W)
-        fl = py * c["c1"] / 100 if c.get("count_leads", True) else 0  # no data and no benchmark → 0 until the source is connected
+        fl = py * c["c1"] / 100 if c.get("count_leads", bool(c.get("fact_src") or c.get("bench_src") or chan_fact(c, REP))) else 0  # no data and no benchmark → 0 until the source is connected
         row.update(f_act=round(py), f_leads=round(fl, 1), f_calls=round(fl * c["c2"] / 100, 1),
                    f_props=round(fl * c["c2"] * c["c_prop"] / 1e4, 1), f_deals=round(fl * c["c2"] * c["c_prop"] * c["c_win"] / 1e6, 1))  # actions a month in the real pace, for the roles table
         row["rep"] = chan_fact(c, REP)
@@ -683,6 +683,12 @@ def check_target(d: dict) -> None:
         f = c["rep"]
         if f is None and not (c["ask"] or c["fact_src"] or c["bench_src"]):
             bad.append(f"{c['id']}: no source: give report codes, fact_src (where the hand-typed fact comes from), bench_src (whose benchmark) or ask (what to connect)")
+        cc = next(x for x in d["plan_cfg"]["channels"] if x["id"] == c["id"])
+        # action → lead is often 1-2%, so the distance is relative here; under 3 leads there is nothing to compare with
+        if f and (f.get("leads") or 0) >= 3 and c["f_act"] and cc.get("count_leads", True) and "c1" not in c["targets"]:
+            real = f["leads"] / c["f_act"] * 100
+            if not 0.7 <= c["c1"] / real <= 1.3:
+                bad.append(f"{c['id']}.c1={c['c1']} but the CRM has {f['leads']} leads from {c['f_act']} actions = {real:.2f}%: use the fact or add targets.c1 with who decided")
         for k in ("c2", "c_prop", "c_win"):
             if f and f[k] is not None and abs(c[k] - f[k]) > 10 and k not in c["targets"]:
                 bad.append(f"{c['id']}.{k}={c[k]} but report fact {f[k]}%: use the fact or add targets.{k} with who decided")
