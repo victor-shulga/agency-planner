@@ -104,12 +104,6 @@
   .idea p i{font-style:normal;color:var(--faint)}
   @media (max-width:700px){.ideas{grid-template-columns:minmax(0,1fr)}}.rt>ul>li>.nd{width:260px}
   .nd{height:auto;min-height:84px}.nd b,.nd small{white-space:normal}  /* long names wrap instead of «Аудити й зві…» */
-  .zones{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:18px 0 26px}
-  .zone{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit;display:block}
-  .zone b{display:block;font:600 13px/1.3 Inter,sans-serif;color:var(--ink)}
-  .zone span{font:600 12px/1 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.04em}
-  .z0 span{color:var(--acc-deep)} .z1 span{color:var(--amber)} .z2 span{color:var(--forest)}
-  .z0{border-top:3px solid var(--acc)} .z1{border-top:3px solid var(--amber)} .z2{border-top:3px solid var(--forest)}
   section.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;margin-bottom:18px}
   .p-head{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
   .num{font:600 12px/1 'JetBrains Mono',monospace;color:var(--faint)}
@@ -137,20 +131,14 @@
   .heat td.n{font-size:13px}
   .empty{color:var(--faint)}
   p.foot{display:none}
-  @media (max-width:900px){.zones{grid-template-columns:repeat(4,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}}
-  @media (max-width:520px){.zones{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}section.panel{padding:16px}}
-  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
-  .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-  .tile b{display:block;font:700 26px/1.1 'Inter Tight',sans-serif;color:var(--ink)}
-  .tile span{font-size:13px;color:var(--text)}
-  .tile.hl b{color:var(--acc)}
+  @media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:520px){h1{font-size:26px}section.panel{padding:16px}}
   .tag{font:600 11px/1 'JetBrains Mono',monospace;padding:3px 6px;border-radius:5px;background:#F3F6F9;color:var(--text);white-space:nowrap}
   .tag.f{background:var(--forest-soft);color:var(--forest)} .tag.a{background:var(--amber-soft);color:var(--amber)} .tag.n{background:var(--acc-soft);color:var(--acc-deep)}
   td.small{font-size:13px;color:var(--text)}
   tr.tot td{font-weight:600;color:var(--ink);border-top:1px solid var(--line)}
   .nodata{background:#F3F6F9;border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--text)}
   ol.q{margin:0;padding-left:20px} ol.q li{margin:0 0 12px} ol.q b{color:var(--ink)} ol.q span{display:block;color:var(--text);font-size:14px}
-  @media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .fx,.fxtop,.fxres{text-align:left}.fx label.h,.fx .q,.fx .nm{font-family:Inter,sans-serif}
   .fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
   .fx .fn{background:#fff;border:1px solid #D5DDE6;border-radius:12px;padding:12px}
@@ -224,8 +212,6 @@
   <section class="rtree" id="rfc"></section>
   <section class="rtree" id="rscn"></section>
   <section class="rtree" id="rchg"></section>
-  <div class="tiles" id="tiles"></div>
-  <div class="zones" id="zones"></div>
   <div id="blocks"></div>
 </div>
 <script>
@@ -239,8 +225,6 @@ const MON=['січ','лют','бер','кві','тра','чер','лип','се�
 const BR=D.brand||{},ACC=BR.accent||'#6B2EE5',INK='#3D3D3A',GREY='#7D8A99',SOFT=BR.bar_soft||'#B9A3F2';
 if(BR.accent){const r=document.documentElement.style;r.setProperty('--acc',BR.accent);r.setProperty('--acc-deep',BR.accent_deep);r.setProperty('--acc-soft',BR.accent_soft);}
 const ZN={biz:'Бізнес',revtype:'Типи виручки',sales:'Продажі',am:'Акаунт-менеджмент',leadgen:'Лідген',pointa:'Точка А',cohorts:'Когорти'};
-const ZID={biz:'b1',revtype:'b2',sales:'b3',am:'b3',leadgen:'b4',pointa:'b5',cohorts:'b6'};
-const ZL=['є білі плями','є питання','чисто'];
 const A=D.A,G=D.goal,M=D.M,T=D.tot,L=Object.assign({owner:'Фаундер',goal_who:'Ціль',base:'наявні клієнти',managed:'нові клієнти',upsell:'Апсели',upsell_row:'Апсели наявним',upsell_short:'апсел',mane:'Інші офери'},D.labels||{}),NT=D.notes||{};
 $('#logo').innerHTML=BR.logo||esc(D.name);
 $('#h1').textContent=NT.h1||`План ${G.year}: ${usdk(G.contracted+G.new_sales)} виручки`;
@@ -569,13 +553,6 @@ $('#sub').innerHTML=`${L.goal_who}: ${usd(G.new_sales)} нових продаж�
   (D.stoplist||[]).map(x=>`<tr><td class="k">${esc(x.what)}</td><td>${esc(x.why)}</td><td>${esc(x.instead)}</td></tr>`).join('')+'</tbody></table>')+
   (!(D.checkpoints||[]).length?'':`<h3>Контрольні точки по кварталах</h3><table class="rowcards"><thead><tr><th>Квартал</th><th class="n">Клієнтів разом</th><th>Що має бути</th><th>Якщо ні</th></tr></thead><tbody>`+
   (D.checkpoints||[]).map((x,i)=>{const qm=(i+1)*3,fs=(D.channels.flatMap(c=>c.fs_sign||[])).filter(m=>m<=qm).length,n=fs+Math.round(M.managed_deals*qm/12);return `<tr data-act><td class="k">${esc(x.q)}<small class="cv">до ${esc(x.date)}</small></td><td class="n"><b>${n}</b><small class="cv">з ${M.deals}${G.fs_logos?', FS '+fs:''}</small></td><td>${esc(x.check)}</td><td>${esc(x.else)}</td></tr>`}).join('')+'</tbody></table>');})();
-$('#tiles').innerHTML=[
-  [M.deals,'нових клієнтів за рік'+(G.fs_logos?': '+G.fs_logos+' FS + '+M.managed_deals+' managed teams':''),1],
-  [nf(T.calls),'дзвінків на рік при плановій конверсії; при факті '+D.plan_cfg.pa_call_to_client+'% — '+M.calls_at_fact],
-  [T.budget?usdk(T.budget):'—','бюджет на залучення'+(A.sm_plan?'; у фінплані '+usdk(A.sm_plan):T.budget?'':': витрати каналів не записані')],
-  [usdk(M.dec_mrr_new),'нова виручка щомісяця в грудні 2027 (ARR '+usdk(M.dec_mrr_new*12)+')']
-].map(t=>`<div class="tile${t[2]?' hl':''}"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
-$('#zones').innerHTML=Object.keys(ZN).map(z=>`<a class="zone z${D.score[z]}" href="#${ZID[z]}"><b>${ZN[z]}</b><span>${ZL[D.score[z]]}</span></a>`).join('');
 
 function need(a,p){ if(a==null||p==null||!a) return '<span class="need eq">—</span>'; const r=p/a;
   if(r>=1.15) return `<span class="need up">×${nf(r,1)}</span>`; if(r<=0.87) return `<span class="need ok">запас ×${nf(a/p,1)}</span>`; return '<span class="need eq">≈ так само</span>';}
@@ -688,11 +665,10 @@ document.querySelectorAll('p.lead,p.src').forEach(p=>{if(p.textContent.trim().le
 /* Бокова панель як у контент-системі: один блок на екрані, меню перемикає. */
 (function(){const W=document.querySelector('.wrap');if(!W||document.querySelector('.side'))return;
  const NM={rgap:'План та ідеї',rsim:'Формула і сценарії',rscn:'Сценарії',rfc:'Прогноз по місяцях',rtree:'Звідки ціль',rflow:'Воронка',rchg:'Що змінити'};
- const GR=[['План',['rgap','rflow','rsim','rscn','rfc','rchg']],['Цифри',['ov','rtree']],['Блоки',null]];
- const ov=document.createElement('section');ov.id='ov';ov.className='rtree';ov.innerHTML='<h2>Огляд</h2>';['tiles','zones'].forEach(i=>{const e=document.getElementById(i);if(e)ov.appendChild(e)});
- const bl=document.getElementById('blocks');W.insertBefore(ov,bl||null);
+ const GR=[['План',['rgap','rflow','rsim','rscn','rfc','rchg','rtree']],['Блоки',null]];
+ const bl=document.getElementById('blocks');
  const ss=[...W.querySelectorAll(':scope > section'),...(bl?bl.querySelectorAll(':scope > section'):[])].filter(x=>x.id&&x.innerHTML.trim());
- const lab=x=>x.dataset.nm||NM[x.id]||(x.id==='ov'?'Огляд':((x.querySelector('h2')||{}).textContent||x.id).replace(/\s+/g,' ').trim().slice(0,32));
+ const lab=x=>x.dataset.nm||NM[x.id]||((x.querySelector('h2')||{}).textContent||x.id).replace(/\s+/g,' ').trim().slice(0,32);
  const side=document.createElement('aside');side.className='side';let h='',used=new Set();
  GR.forEach(([g,ids])=>{const xs=ids?ids.map(i=>ss.find(x=>x.id===i)).filter(Boolean):ss.filter(x=>!used.has(x.id));if(!xs.length)return;h+=`<div class="grp">${g}</div>`;xs.forEach(x=>{used.add(x.id);h+=`<a class="nav" href="#${x.id}">${lab(x)}</a>`})});
  side.innerHTML=h;const lay=document.createElement('div');lay.className='layout';W.parentNode.insertBefore(lay,W);lay.appendChild(side);lay.appendChild(W);
