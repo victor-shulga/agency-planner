@@ -194,7 +194,10 @@ def am_forecast(dirp, year, today):
         r["vtot"] = r["vkeep"] + r["course"] + r["new"] + r["up"] - r["dn"]   # if every client the owner marked «лишається» stays
     S12 = [round(surv(k), 3) for k in range(13)]
     fact12 = sum(v for mm in [*fact.values(), course] for m, v in mm.items() if last - 11 <= m <= last)
-    return dict(S12=S12, fact12=round(fact12), ret_rate=round(ret_rate, 2), ret_rev=round(ret_rev), ret_n=len(ret), new_n=len(new12), months=mo, course_hist={_ym(m): round(v) for m, v in sorted(course.items())}, cohort=cohort, new_rate=round(rate, 2), new_rev=round(rev_new), surv=[round(v, 3) for v in S[:25]], S48=[round(v, 4) for v in S[:49]],
+    by_year = collections.Counter()
+    for mm in [*fact.values(), course]:
+        for m, v in mm.items(): by_year[str(m // 12)] += v
+    return dict(S12=S12, fact12=round(fact12), by_year={k: round(v) for k, v in by_year.items()}, ret_rate=round(ret_rate, 2), ret_rev=round(ret_rev), ret_n=len(ret), new_n=len(new12), months=mo, course_hist={_ym(m): round(v) for m, v in sorted(course.items())}, cohort=cohort, new_rate=round(rate, 2), new_rev=round(rev_new), surv=[round(v, 3) for v in S[:25]], S48=[round(v, 4) for v in S[:49]],
                 n_rec=len(rec), last_closed=_ym(last))
 
 
@@ -342,7 +345,7 @@ def scope(cfg, d):
     biz, dg, lg, sl, am = "Бізнес", "Деманд ген", "Лідген", "Продажі", "Акаунт-менеджмент"
     row(biz, "rev", "Виручка за рік", A["revenue"], G["contracted"] + G["new_sales"], "usd", A["period"], "ціль")
     row(biz, "mrr", "Виручка на місяць", A.get("mrr_now") or A["revenue"] / 12, dec, "usd", "зараз" if A.get("mrr_now") else "у середньому", "у грудні")
-    row(biz, "new_rev", "Гроші від нових клієнтів", A["new_rev"], M["new_total"], "usd")
+    row(biz, "new_rev", "Нові продажі разом з курсами" if A.get("other") else "Гроші від нових клієнтів", A["new_rev"] + A.get("other", 0), M["new_total"], "usd")
     row(biz, "fee", "Чек нового клієнта на місяць", A["fee_new"], P["managed"]["fee"], "usd")
     row(biz, "life", "Скільки місяців платить новий клієнт", A["lifetime_all"], life_b, "m")
     row(biz, "ltv", "Гроші з одного нового клієнта", A["fee_new"] * A["lifetime_all"], P["managed"]["fee"] * life_b if life_b else None, "usd", "чек × місяці")
@@ -698,8 +701,10 @@ def check_target(d: dict) -> None:
     if not X and not d["plan_cfg"].get("forecast_ask"):   # without a forecast the planner cannot say how far the plan is
         bad.append("no forecast: set plan.am_data (P&L by month per client) or plan.forecast_ask (what to get from the owner)")
     A = d["A"]
-    if X and abs(A["revenue"] - X["fact12"]) > 1:   # typed totals go stale when the P&L is edited later
-        bad.append(f"point_a.revenue={A['revenue']:,} but fact.csv has {X['fact12']:,} for the last 12 closed months: update point A")
+    # point A = the last 12 closed months, or the calendar year in point_a.year; pnl_gap = rows the P&L's own Total misses
+    real = X and (X["by_year"].get(A["year"], 0) if A.get("year") else X["fact12"]) - A.get("pnl_gap", 0)
+    if X and abs(A["revenue"] - real) > 1:   # typed totals go stale when the P&L is edited later
+        bad.append(f"point_a.revenue={A['revenue']:,} but the P&L has {real:,} for {A.get('year') or 'the last 12 closed months'}: update point A")
     if abs(A["existing"] + A["new_rev"] + A.get("other", 0) - A["revenue"]) > 2:
         bad.append(f"point A does not add up: existing {A['existing']:,} + new {A['new_rev']:,} + other {A.get('other', 0):,} != revenue {A['revenue']:,}")
     if X:
