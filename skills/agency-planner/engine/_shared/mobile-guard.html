@@ -1,0 +1,30 @@
+<!--
+  mobile-guard — drop-in for every single-file dashboard / landing (own + client).
+  Paste as the LAST <style> in <head>, after the page's own CSS. The page must also have
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+  Why: a grid track of `1fr` is `minmax(auto,1fr)`, so one nowrap table or wide chart inside a
+  .panel widens the whole column and the page scrolls sideways on phones (QA 2026-10-07: 9 sites,
+  +13…+519px at 390px). Grid children get min-width:0, wide tables scroll inside their panel,
+  multi-column grids collapse to one column on phones.
+  Class names follow the dashboard family (.kpis/.kpi, .grid2/.grid3, .split, .panel, .card, .filters).
+  A page with other names adds its own rules next to it; never a generic `.grid` here (tables use it).
+  Check: node victorshulga-site/qa/mobile_qa.mjs --url <URL>  → zero FAIL.
+-->
+<style id="mobile-guard">
+  .kpis>*,.grid2>*,.grid3>*,.split>*,.panel,.kpi,.card{min-width:0}
+  .panel svg,.panel canvas,.panel img,.card svg,.card canvas,.card img{max-width:100%}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  @media (max-width:1024px){
+    .panel table,.card table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  }
+  @media (max-width:760px){
+    .grid2,.grid3,.split{grid-template-columns:minmax(0,1fr)!important}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    .filters{flex-wrap:wrap}
+    .filters select,.filt select{min-width:0;max-width:100%}
+  }
+  @media (max-width:480px){
+    .kpis{grid-template-columns:minmax(0,1fr)!important}
+    .kpis>*{grid-column:auto!important}
+  }
+</style>

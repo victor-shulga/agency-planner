@@ -1,0 +1,41 @@
+<style id="info-tips-css">
+  .info-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;
+    border:1.5px solid currentColor;color:#9AA3AF;background:none;padding:0;margin-left:8px;cursor:pointer;
+    font:italic 700 11px/1 Georgia,'Times New Roman',serif;vertical-align:middle;position:relative;letter-spacing:0;text-transform:none}
+  .info-btn:hover,.info-btn:focus-visible,.info-btn.open{color:#1F2328;outline:none}
+  .info-pop{display:none;position:absolute;z-index:60;top:26px;left:0;width:min(440px,86vw);background:#1B1B1B;color:#E9E9E9;
+    font:400 13px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;font-style:normal;text-align:left;
+    padding:14px 16px;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.22);white-space:normal;text-transform:none;letter-spacing:0}
+  .info-pop b,.info-pop strong{color:#FFFFFF}
+  .info-pop::before{content:"";position:absolute;top:-6px;left:var(--arrow,6px);border:6px solid transparent;border-top:0;border-bottom-color:#1B1B1B}
+  .info-btn:hover .info-pop,.info-btn:focus-visible .info-pop,.info-btn.open .info-pop{display:block}
+</style>
+<script id="info-tips-js">
+(function(){
+  function hostFor(el){
+    if(el.classList.contains('howto')) return document.querySelector('h1');
+    var n=el.previousElementSibling;
+    while(n){ if(/^H[1-3]$/.test(n.tagName)) return n; var h=n.querySelector&&n.querySelector('h2,h3'); if(h&&/p-head|sec-head/.test(n.className)) return h; n=n.previousElementSibling; }
+    var panel=el.closest('.panel,.mini,section'); return panel?panel.querySelector('h2,h3'):null;
+  }
+  function place(btn,pop){
+    pop.style.left='0'; var r=pop.getBoundingClientRect(), over=r.right-(window.innerWidth-12);
+    if(over>0){ pop.style.left=(-over)+'px'; pop.style.setProperty('--arrow',(over+6)+'px'); } else pop.style.setProperty('--arrow','6px');
+  }
+  function build(){
+    document.querySelectorAll('.foot,.howto,p.note').forEach(function(el){
+      if(el.dataset.tip) return; var host=hostFor(el); if(!host) return;
+      el.dataset.tip='1'; el.style.display='none';
+      var btn=document.createElement('button'); btn.type='button'; btn.className='info-btn'; btn.setAttribute('aria-label','Пояснення'); btn.textContent='i';
+      var pop=document.createElement('span'); pop.className='info-pop'; pop.setAttribute('role','tooltip'); btn.appendChild(pop);
+      var fill=function(){ pop.innerHTML=el.innerHTML; place(btn,pop); };
+      btn.addEventListener('mouseenter',fill); btn.addEventListener('focus',fill);
+      btn.addEventListener('click',function(e){ e.stopPropagation(); fill(); btn.classList.toggle('open'); });
+      host.appendChild(btn);
+    });
+  }
+  document.addEventListener('click',function(){ document.querySelectorAll('.info-btn.open').forEach(function(b){b.classList.remove('open');}); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
+  window.addEventListener('load',build);
+})();
+</script>

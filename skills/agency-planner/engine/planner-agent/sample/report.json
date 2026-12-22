@@ -1,0 +1,158 @@
+{
+ "byChannel": {
+  "2026Q1": {
+   "deals_opened": {
+    "REFERRAL": 3,
+    "OUTBOUND": 7,
+    "CATALOG": 4,
+    "CONTENT": 3
+   },
+   "proposals": {
+    "REFERRAL": 2,
+    "OUTBOUND": 3,
+    "CATALOG": 2,
+    "CONTENT": 1
+   },
+   "won": {
+    "REFERRAL": 1,
+    "OUTBOUND": 0,
+    "CATALOG": 1,
+    "CONTENT": 0
+   }
+  },
+  "2026Q2": {
+   "deals_opened": {
+    "REFERRAL": 4,
+    "OUTBOUND": 8,
+    "CATALOG": 5,
+    "CONTENT": 3
+   },
+   "proposals": {
+    "REFERRAL": 3,
+    "OUTBOUND": 3,
+    "CATALOG": 2,
+    "CONTENT": 1
+   },
+   "won": {
+    "REFERRAL": 2,
+    "OUTBOUND": 1,
+    "CATALOG": 1,
+    "CONTENT": 0
+   }
+  },
+  "2026Q3": {
+   "deals_opened": {
+    "REFERRAL": 4,
+    "OUTBOUND": 7,
+    "CATALOG": 4,
+    "CONTENT": 3
+   },
+   "proposals": {
+    "REFERRAL": 2,
+    "OUTBOUND": 3,
+    "CATALOG": 2,
+    "CONTENT": 1
+   },
+   "won": {
+    "REFERRAL": 1,
+    "OUTBOUND": 0,
+    "CATALOG": 1,
+    "CONTENT": 0
+   }
+  },
+  "2026Q4": {
+   "deals_opened": {
+    "REFERRAL": 4,
+    "OUTBOUND": 8,
+    "CATALOG": 5,
+    "CONTENT": 3
+   },
+   "proposals": {
+    "REFERRAL": 3,
+    "OUTBOUND": 3,
+    "CATALOG": 3,
+    "CONTENT": 2
+   },
+   "won": {
+    "REFERRAL": 2,
+    "OUTBOUND": 1,
+    "CATALOG": 1,
+    "CONTENT": 1
+   }
+  }
+ },
+ "leadsBySource": {
+  "2026-01": {
+   "REFERRAL": 1,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 1
+  },
+  "2026-02": {
+   "REFERRAL": 2,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 2
+  },
+  "2026-03": {
+   "REFERRAL": 1,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 2
+  },
+  "2026-04": {
+   "REFERRAL": 2,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 1
+  },
+  "2026-05": {
+   "REFERRAL": 1,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 2
+  },
+  "2026-06": {
+   "REFERRAL": 2,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 2
+  },
+  "2026-07": {
+   "REFERRAL": 1,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 1
+  },
+  "2026-08": {
+   "REFERRAL": 2,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 2
+  },
+  "2026-09": {
+   "REFERRAL": 1,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 2
+  },
+  "2026-10": {
+   "REFERRAL": 2,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 1
+  },
+  "2026-11": {
+   "REFERRAL": 1,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 2
+  },
+  "2026-12": {
+   "REFERRAL": 2,
+   "OUTBOUND": 4,
+   "CATALOG": 2,
+   "CONTENT": 2
+  }
+ }
+}

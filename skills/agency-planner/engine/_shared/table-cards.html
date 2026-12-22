@@ -1,0 +1,80 @@
+<!--
+  table-cards — drop-in for dashboard tables (own + client). Paste once before </body>, after mobile-guard.
+  Rules it serves (reference_dataviz_rules.md, «Таблиці», 03.12.2026):
+  1. <table class="rowcards">: on phones (≤640px) every row becomes a card, label from its <th> on the left.
+     No sideways scroll. Cells with class "num" stay right-aligned; a cell with class "c-hide" is dropped on phones.
+  2. Rows that need a decision carry data-act. Then a filter appears above the table:
+     «Усі · N | Потребують рішення · N». Group-header rows (one cell with colspan) stay visible in both modes
+     unless their group has no matching rows.
+  Tables are rendered by JS, so labels and the filter are re-applied after every DOM change (one MutationObserver on body).
+  A filter shows only when SOME rows need a decision; all or none = no filter.
+-->
+<style id="table-cards">
+  .tc-bar{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+  .tc-bar button{font:600 12px/1 Inter,system-ui,sans-serif;padding:7px 12px;min-height:34px;border-radius:20px;border:1px solid var(--line,#D5DDE6);background:#fff;color:var(--body,#3D3D3A);cursor:pointer}
+  .tc-bar button[aria-pressed="true"]{background:var(--ink,#161513);border-color:var(--ink,#161513);color:#fff}
+  table.rowcards tr.tc-off{display:none}
+  @media (max-width:640px){
+    table.rowcards,.panel table.rowcards,.card table.rowcards{display:block;overflow:visible;min-width:0!important;width:100%}
+    table.rowcards thead{display:none}
+    table.rowcards,table.rowcards tbody{display:block;width:100%}
+    table.rowcards tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;padding:10px 0;border-bottom:1px solid var(--line,#D5DDE6)}
+    table.rowcards tr.tc-off{display:none}
+    table.rowcards td{display:block;padding:2px 0;border:0;text-align:right;white-space:normal;min-width:0;overflow-wrap:break-word}
+    table.rowcards td::before{content:attr(data-l);float:left;margin-right:8px;color:var(--mut,#7D8A99);font-size:12px;text-align:left}
+    table.rowcards td:first-child,table.rowcards td:last-child,table.rowcards td[colspan]{grid-column:1/-1}
+    table.rowcards td:first-child{font-weight:700;text-align:left}
+    table.rowcards td:first-child::before,table.rowcards td[colspan]::before{content:none}
+    table.rowcards td:last-child{text-align:left;padding-top:6px}
+    table.rowcards td:last-child::before{content:none}
+    table.rowcards .tag{white-space:normal}
+    table.rowcards td.c-hide,table.rowcards td.c-empty{display:none}
+  }
+</style>
+<script id="table-cards-js">
+(function(){
+  function rows(t){return [].concat.apply([],[].map.call(t.tBodies,function(b){return [].slice.call(b.rows);}));}
+  function isHead(tr){return tr.cells.length===1&&tr.cells[0].colSpan>1;}
+  function label(t){
+    var heads=[].map.call(t.querySelectorAll('thead th'),function(th){return th.textContent.trim();});
+    rows(t).forEach(function(tr){var i=0;[].forEach.call(tr.cells,function(td){
+      if(!td.hasAttribute('colspan')){if(td.getAttribute('data-l')!==(heads[i]||''))td.setAttribute('data-l',heads[i]||'');
+        var v=td.textContent.trim();td.classList.toggle('c-empty',i>0&&(!v||v==='—'));}
+      i+=td.colSpan||1;});});
+  }
+  function filterBar(t){
+    var anchor=t.closest('.tscroll,.tbl-scroll')||t,bar=anchor.previousElementSibling;
+    if(!bar||!bar.classList.contains('tc-bar'))bar=null;
+    var all=rows(t).filter(function(r){return !isHead(r)&&!r.classList.contains('total')&&!r.querySelector('td.na');});
+    var act=all.filter(function(r){return r.hasAttribute('data-act');});
+    // фільтр має сенс, лише коли частина рядків потребує рішення
+    if(!act.length||act.length===all.length){if(bar)bar.hidden=true;show(t,false);return;}
+    if(!bar){bar=document.createElement('div');bar.className='tc-bar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Фільтр рядків');
+      anchor.parentNode.insertBefore(bar,anchor);}
+    var only=bar.dataset.only==='1';
+    bar.onclick=function(e){var b=e.target.closest('button');if(!b)return;bar.dataset.only=b.dataset.m==='act'?'1':'';filterBar(t);};
+    var html='<button type="button" data-m="all" aria-pressed="'+!only+'">Усі · '+all.length+'</button>'
+      +'<button type="button" data-m="act" aria-pressed="'+only+'">Потребують рішення · '+act.length+'</button>';
+    if(bar.innerHTML!==html)bar.innerHTML=html;
+    bar.hidden=false;show(t,only);
+  }
+  function show(t,only){
+    var cur=null,seen=false;
+    function closeGroup(){if(cur)cur.classList.toggle('tc-off',only&&!seen);}
+    rows(t).forEach(function(r){
+      if(isHead(r)){closeGroup();cur=r;seen=false;return;}
+      var off=only&&!r.hasAttribute('data-act')&&!r.classList.contains('total');
+      r.classList.toggle('tc-off',off);if(!off)seen=true;});
+    closeGroup();
+  }
+  var queued=false;
+  function scan(){queued=false;[].forEach.call(document.querySelectorAll('table.rowcards'),function(t){label(t);filterBar(t);});}
+  function init(){scan();
+    // таблиці малює JS і перемальовує при зміні фільтрів: пересканувати після кожної зміни DOM (раз на кадр)
+    new MutationObserver(function(ms){
+      if(queued||ms.every(function(m){return m.target.closest&&m.target.closest('.tc-bar');}))return;
+      queued=true;requestAnimationFrame(scan);}).observe(document.body,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  window.tableCards=scan;
+})();
+</script>
