@@ -45,7 +45,7 @@ The last printed line says what the goal takes if nothing else changes: growth a
 
 Write the answers into `config/<slug>.json`. The shape of each block is in `config/sample.json`.
 
-1. **Goal**: revenue for the year (`goal.total`, through `start.py --goal`), margin floor (`goal.margin_floor`), margin today (`point_a.gm`, `margin`, `margin_src`). Then money spent on sales and marketing for the last 12 months: `costs.year` with `costs.src` (what is inside), and the monthly pay of one more person who works with clients: `costs.hire_month`, `costs.hire_src`. Unknown = leave the field out, the page then says «не міряли».
+1. **Goal**: revenue for the year (`goal.total`, through `start.py --goal`), margin floor (`goal.margin_floor`), margin today (`point_a.gm`, `margin`, `margin_src`). Then money spent on sales and marketing for the last 12 months: `costs.year` with `costs.src` (what is inside), and the monthly pay of one more person who works with clients: `costs.hire_month`, `costs.hire_src`. Days from the first touch to a signed contract, median of won deals: `point_a.cycle_days`, `point_a.cycle_src`. Unknown = leave the field out, the page then says «не міряли».
 2. **Channels**: each channel in `plan.channels` has a `todo`. Ask how many actions a year they really do (`pace_year`), minutes per action (`min_action`; nobody knows = `null`, the page then says «не міряли»), money spent per won client for paid channels (`cac` = spend for the period / won clients), set `c1` = leads / actions × 100, check `share` (must add up to 100), delete `todo`. A new channel without history gets `ask` with what must be connected; until then it brings 0 leads into the plan, whatever conversions are typed.
 3. **Offers and limits**: `plan.managed.fee` (the fee of a new client in the plan: the fact, or the new minimum if the owner has already decided on it), `lifetime`, upsells a month (`plan.upsell.monthly`), one-off sales (`plan.mane.monthly`), the largest number of clients at once (`plan.cap`, required).
 4. **Team**: `team.zones` with the same `role` values as in the sample, hours a week per client (`team.delivery_h_per_client`), clients one person can hold (`team.risk.clients`: [comfortable, limit]). Hours unknown: leave the field out and put measuring them into the action plan.
@@ -61,7 +61,7 @@ Write the answers into `config/<slug>.json`. The shape of each block is in `conf
 
 - «Дуже важко» is said plainly. Do not soften it and do not lower the goal yourself: name the sum the ideas really give (`ideas`) and ask which one becomes the goal of the year.
 - «Треба» assumes that fee, conversions and lifetime stay as they are. Say so: a higher fee or longer lifetime cuts the numbers, and that is a decision with a source, not a wish.
-- The page has the same under «Аналіз цілі», with two bigger goals to compare. «Декомпозиція» splits the plan into quarters, months, weeks and channels.
+- The page has the same under «Аналіз цілі», with two bigger goals to compare. «Декомпозиція» starts with the metrics the plan stands on (fee, lifetime, LTV, margin, CPL, CAC, LTV ÷ CAC, payback, conversions, sales cycle), then splits the plan into quarters, months, weeks and channels.
 
 ## 5. Build
 

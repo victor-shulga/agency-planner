@@ -66,7 +66,9 @@
   "cac_ref": 0,
   "upsell": 12000,
   "gm": 38,
-  "gm_note": "за P&L 2026"
+  "gm_note": "за P&L 2026",
+  "cycle_days": 45,
+  "cycle_src": "медіана за CRM"
  },
  "point_a_rows": [
   [

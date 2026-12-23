@@ -324,7 +324,7 @@ def scope(cfg, d):
     reps = [c["rep"] for c in C if c["rep"]]
     a_leads = sum(r["leads"] for r in reps) if reps else A.get("replies")
     rate = lambda x, y: round(x / y * 100) if x is not None and y and x <= y else None   # over 100% = the two counts come from different sources
-    kinds = {"usd": usd, "n": lambda x: num(round(x)), "p": lambda x: num(round(x, 1)) + "%", "m": lambda x: num(round(x, 1)) + " міс"}
+    kinds = {"usd": usd, "n": lambda x: num(round(x)), "p": lambda x: num(round(x, 1)) + "%", "m": lambda x: num(round(x, 1)) + " міс", "d": lambda x: num(round(x)) + " дн", "x": lambda x: "×" + num(round(x, 1))}
     out = []
 
     def row(sec, key, name, a, b, kind="n", sa="", sb="", down=False):
@@ -336,7 +336,7 @@ def scope(cfg, d):
                 diff = f"{'+' if x > 0 else '−'}{num(round(abs(x), 1))} п.п." if x else "="
             else:
                 x = b - a
-                diff = "=" if f(a) == f(b) else f"{'+' if x > 0 else '−'}{num(round(abs(x) / a * 100))}%" if a else "нове"
+                diff = "=" if f(a) == f(b) or a and round(abs(x) / a * 100) == 0 else f"{'+' if x > 0 else '−'}{num(round(abs(x) / a * 100))}%" if a else "нове"
             good = None if diff == "=" else (x < 0 if down else x > 0)
         out.append(dict(sec=sec, key=key, name=name, a=f(a) if a is not None else None, b=f(b) if b is not None else None,
                         sa=sa, sb=sb, diff=diff, good=good, act=act.get(key, "")))
@@ -349,10 +349,24 @@ def scope(cfg, d):
     row(biz, "mrr", "Виручка на місяць", A.get("mrr_now") or A["revenue"] / 12, dec, "usd", "зараз" if A.get("mrr_now") else "у середньому", "у грудні")
     row(biz, "new_rev", "Нові продажі разом з курсами" if A.get("other") else "Гроші від нових клієнтів", A["new_rev"] + A.get("other", 0), M["new_total"], "usd")
     row(biz, "fee", "Чек нового клієнта на місяць", A["fee_new"], P["managed"]["fee"], "usd")
-    row(biz, "life", "Скільки місяців платить новий клієнт", A["lifetime_all"], life_b, "m")
-    row(biz, "ltv", "Гроші з одного нового клієнта", A["fee_new"] * A["lifetime_all"], P["managed"]["fee"] * life_b if life_b else None, "usd", "чек × місяці")
+    row(biz, "life", "Лайфтайм нового клієнта", A["lifetime_all"], life_b, "m")
+    row(biz, "ltv", "LTV: гроші з одного нового клієнта", A["fee_new"] * A["lifetime_all"], P["managed"]["fee"] * life_b if life_b else None, "usd", "чек × місяці")
     row(biz, "gm", "Маржа", A.get("gm"), G["margin_floor"] or None, "p", A.get("gm_note", "") if len(A.get("gm_note", "")) < 40 else "", "не нижче" if G["margin_floor"] else "")
 
+    # unit economics: point B keeps the price of a lead and takes the leads of the plan, so CAC moves only with conversions
+    cost, gm_a = cfg.get("costs", {}).get("year"), A.get("gm")
+    gm_b = G["margin_floor"] or gm_a
+    cpl = cost / a_leads if cost and a_leads else None
+    spend = cpl * tot["leads"] if cpl else None
+    div = lambda x, y: x / y if x and y else None
+    cac_a, cac_b = div(cost, A["new_clients"]), div(spend, M["deals"])
+    ltv_a, ltv_b = A["fee_new"] * A["lifetime_all"], P["managed"]["fee"] * life_b if life_b else None
+    row(biz, "ltvcac", "LTV ÷ CAC", ltv_a * gm_a / 100 / cac_a if gm_a and cac_a else None, ltv_b * gm_b / 100 / cac_b if ltv_b and gm_b and cac_b else None, "x", "LTV × маржа")
+    row(biz, "payback", "Окупність CAC", cac_a / (A["fee_new"] * gm_a / 100) if gm_a and cac_a else None, cac_b / (P["managed"]["fee"] * gm_b / 100) if gm_b and cac_b else None, "m", down=True)
+    row(lg, "cpl", "CPL: ціна ліда", cpl, cpl, "usd")
+    row(sl, "cpcall", "Ціна дзвінка", div(cost, A["calls"]), div(spend, tot["calls"]), "usd", down=True)
+    row(sl, "cac", "CAC: ціна нового клієнта", cac_a, cac_b, "usd", down=True)
+    row(sl, "cycle", "Цикл угоди", A.get("cycle_days"), A.get("cycle_days"), "d", A.get("cycle_src", ""))
     row(lg, "leads", "Ліди за рік", a_leads, tot["leads"], sb=f"мінімум під план {num(T['replies'])}" if pace else "мінімум під план")
     grp = {}
     for c in C:
@@ -361,8 +375,8 @@ def scope(cfg, d):
             continue
         row(lg, "ch_" + c["id"], "· " + c["name"], r["leads"] if r else None, w, sa=f"клієнтів {r['won']}" if r else "",
             sb=f"клієнтів {num(round(vol(c, 'f_deals', 'deals')))}")
-    if A.get("cac") or T["budget"]:
-        row(lg, "cac", "Ціна залучення клієнта", A.get("cac") or None, T["budget"] / M["deals"] if T["budget"] else None, "usd", down=True)
+    if not cost and (A.get("cac") or T["budget"]):
+        row(lg, "cac_paid", "Ціна залучення клієнта", A.get("cac") or None, T["budget"] / M["deals"] if T["budget"] else None, "usd", down=True)
 
     row(sl, "calls", "Дзвінки за рік", A["calls"], tot["calls"], sb=f"мінімум {num(T['calls'])}" if pace else "")
     row(sl, "props", "Пропозиції за рік", A.get("props"), tot["props"], sb=f"мінімум {num(T['props'])}" if pace else "")
@@ -505,7 +519,7 @@ def goals(cfg, d):
 
 
 def decompose(cfg, d):
-    """Plan totals split into months (whole clients, months add up to the year), channels and the price of a lead."""
+    """Plan totals split into months (whole clients, months add up to the year) and channels."""
     M, T, W, A = d["M"], d["tot"], d["plan_cfg"]["weeks"], d["A"]
     money = [round(sum(v[i] for v in d["monthly"].values())) for i in range(12)]
     # shortcut: clients are spread evenly over the year, use sign months here if a plan ever has more than two fixed-date deals
@@ -514,11 +528,8 @@ def decompose(cfg, d):
     mon = {q: split(v) for q, v in n.items()}
     ch = [dict(name=c["name"], action=c["action"], leads=c["replies"], calls=c["calls"], props=c["props"], won=c["deals"], money=c["money"],
                act=c["actions"], pace=round(c["f_act"])) for c in d["channels"] if c["deals"]]
-    y, F = cfg.get("costs", {}).get("year"), d.get("formula")
-    lead0 = F["leads"] if F else A.get("replies")
     return dict(money=money, year=sum(money), n=n, mon=mon, weeks=W, ch=ch, other=[["Наявні клієнти", sum(d["monthly"]["contracted"])], ["Інші офери й апсели", round(M["upsell"] + M["mane"])]],
-                cost=y, cost_src=cfg.get("costs", {}).get("src", ""),
-                unit=[[t, v, round(y / v)] for t, v in (("Лід", lead0), ("Дзвінок", A["calls"]), ("Пропозиція", A.get("props")), ("Новий клієнт", A["new_clients"])) if v] if y else [])
+                cost=cfg.get("costs", {}).get("year"), cost_src=cfg.get("costs", {}).get("src", ""))
 
 
 def build_target(cfg: dict) -> dict:
