@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from build import ROOT, _mi, _ym, am_forecast, chan_fact, load_report
+from build import ROOT, _mi, _ym, am_forecast, build_target, chan_fact, load_report
 
 HERE = Path(__file__).resolve().parent
 MN = "січ лют бер кві тра чер лип сер вер жов лис гру".split()
@@ -199,6 +199,10 @@ def main():
     print("ok", path)
     print(f"точка А ({A['period']}): виручка {usd(A['revenue'])}, активних клієнтів {A['active_clients']}, чек нового {usd(A['fee_new'])}, платить {A['lifetime_all']} міс, відтік {A['churn_month_pct']}% на місяць")
     print(f"прогноз {a.year} без змін: {usd(sum(m['tot'] for m in F['X']['months']))}, ціль {usd(cfg['goal']['total'])}")
+    # no verdict here: without the owner's ideas every goal above the forecast would read «Дуже важко»
+    for g in build_target(cfg)["goals"][:1]:
+        print(f"під ціль, якщо чек і конверсії як зараз: дохід ×{g['x']} за рік" + (f" (найкращий рік {g['grow']:+d}%)" if g["grow"] is not None else "")
+              + "".join(f", {r['name'].lower()} {r['a']} → {r['b']}" for r in g["rows"]) + f", клієнтів одночасно {g['peak0']} → {g['peak']}")
 
 
 if __name__ == "__main__":

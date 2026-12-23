@@ -39,6 +39,8 @@ python3 planner-agent/start.py <slug> --name "Company" --owner "Name" --goal 120
 
 It counts revenue, active clients, fee, lifetime, churn, cohorts and the conversions of every channel, and writes `planner-agent/config/<slug>.json`. Show the printed lines to the user and ask whether they recognise their business. A wrong number is fixed in the source file, then `start.py` runs again: it refreshes the facts and keeps the decisions.
 
+The last printed line says what the goal takes if nothing else changes: growth against the best year, leads, calls, proposals, new clients, clients at once. Say it right away, before the interview: 200K a year and a goal of a million is a different company, and the owner must hear it with numbers. The verdict comes in step 4, when their ideas and the limit of clients are known.
+
 ## 3. Interview: one topic per turn
 
 Write the answers into `config/<slug>.json`. The shape of each block is in `config/sample.json`.
@@ -55,7 +57,7 @@ Write the answers into `config/<slug>.json`. The shape of each block is in `conf
 
 ## 4. Say how hard the goal is
 
-`build.py` prints one line: Реально / Важко / Дуже важко. Tell the user this verdict BEFORE you talk about channels and tasks, with the reasons from `goals[0]` in `state/<slug>.json`: how many times revenue must grow and their best year so far, leads and calls a week now and needed, posts or prospects a week, clients at once against the limit and how many people that takes, what a lead costs and what the leads will cost, how much of the goal their ideas cover.
+`build.py` prints one line: Реально / Важко / Дуже важко. Start your answer with this verdict, before channels and tasks, with the reasons from `goals[0]` in `state/<slug>.json`: how many times revenue must grow and their best year so far, leads and calls a week now and needed, posts or prospects a week, clients at once against the limit and how many people that takes, what a lead costs and what the leads will cost, how much of the goal their ideas cover.
 
 - «Дуже важко» is said plainly. Do not soften it and do not lower the goal yourself: name the sum the ideas really give (`ideas`) and ask which one becomes the goal of the year.
 - «Треба» assumes that fee, conversions and lifetime stay as they are. Say so: a higher fee or longer lifetime cuts the numbers, and that is a decision with a source, not a wish.
