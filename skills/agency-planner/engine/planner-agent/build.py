@@ -194,10 +194,12 @@ def am_forecast(dirp, year, today):
         r["vtot"] = r["vkeep"] + r["course"] + r["new"] + r["up"] - r["dn"]   # if every client the owner marked «лишається» stays
     S12 = [round(surv(k), 3) for k in range(13)]
     fact12 = sum(v for mm in [*fact.values(), course] for m, v in mm.items() if last - 11 <= m <= last)
-    by_year = collections.Counter()
+    by_year, seen = collections.Counter(), collections.defaultdict(set)
     for mm in [*fact.values(), course]:
-        for m, v in mm.items(): by_year[str(m // 12)] += v
-    return dict(S12=S12, fact12=round(fact12), by_year={k: round(v) for k, v in by_year.items()}, ret_rate=round(ret_rate, 2), ret_rev=round(ret_rev), ret_n=len(ret), new_n=len(new12), months=mo, course_hist={_ym(m): round(v) for m, v in sorted(course.items())}, cohort=cohort, new_rate=round(rate, 2), new_rev=round(rev_new), surv=[round(v, 3) for v in S[:25]], S48=[round(v, 4) for v in S[:49]],
+        for m, v in mm.items():
+            by_year[str(m // 12)] += v
+            if v > 0: seen[str(m // 12)].add(m)
+    return dict(S12=S12, fact12=round(fact12), by_year={k: round(v) for k, v in by_year.items()}, full_years=sorted(k for k, v in seen.items() if len(v) == 12), ret_rate=round(ret_rate, 2), ret_rev=round(ret_rev), ret_n=len(ret), new_n=len(new12), months=mo, course_hist={_ym(m): round(v) for m, v in sorted(course.items())}, cohort=cohort, new_rate=round(rate, 2), new_rev=round(rev_new), surv=[round(v, 3) for v in S[:25]], S48=[round(v, 4) for v in S[:49]],
                 n_rec=len(rec), last_closed=_ym(last))
 
 
@@ -450,6 +452,75 @@ def people(cfg, d, tot):
     return dict(rows=rows, answer=ans, why=why, tail=tail, hire=hire_am + sum(r["hire"] for r in rows[:2]), week=week, top=top, top_h=f1(load[top]) if top else "")
 
 
+def goal_analysis(cfg, d, target):
+    """How hard a goal is, on the same base as the forecast: new-client money is linear in volume, so everything
+    the funnel does scales by k = (goal - fixed) / new-client money at last year's pace. Verdict = forecast and chosen ideas, no invented thresholds."""
+    F, X, A, C, P = d["formula"], d["amf"], d["A"], d["channels"], d["plan_cfg"]
+    if not F:
+        return None
+    MO, W = X["months"], P["weeks"]
+    fc = sum(m["tot"] for m in MO)
+    new = fc - F["fixed"]
+    k = max(0, (target - F["fixed"]) / new) if new > 0 else None
+    best = next((c for c in d["combos"] if c.get("chosen")), None)
+    cap = P.get("cap")
+    if target <= fc:
+        verdict = "Реально"
+    elif best and best["total"] >= target * .95 and not best["over_cap"]:
+        verdict = "Важко"
+    else:
+        verdict = "Дуже важко"
+    fy = X["full_years"]
+    g = [X["by_year"][b] / X["by_year"][a] - 1 for a, b in zip(fy, fy[1:]) if int(b) - int(a) == 1 and X["by_year"][a]]
+    grow = max(g) if g else None
+    years = math.ceil(math.log(target / A["revenue"]) / math.log(1 + grow) - 1e-9) if grow and grow > 0 and target > A["revenue"] else None
+    co, rows, acts = cfg.get("costs", {}), [], []
+    lead0 = F["leads"]
+    if k is not None:
+        for key, name, a, plan in (("leads", "Ліди", lead0, d["tot"]["replies"]), ("calls", "Дзвінки", A["calls"], d["tot"]["calls"]),
+                                   ("props", "Пропозиції", A.get("props"), d["tot"]["props"]), ("won", "Нові клієнти", F["ret_n"], d["M"]["deals"])):
+            if a:
+                rows.append(dict(key=key, name=name, a=a, b=math.ceil(a * k - 1e-9), plan=round(plan)))
+        acts = [dict(name=c["short"] or c["name"], action=c["action"], a=round(c["f_act"]), b=math.ceil(c["f_act"] * k - 1e-9))
+                for c in C if c["f_leads"] > 0 and c["f_act"] and not c["name"].startswith("Інше")]
+    peak = max(a0 + (k or 0) * (m.get("act", 0) - a0) for a0, m in zip(F["act0"], MO))
+    ams = max(1, len({n for z in cfg.get("team", {}).get("zones", []) if z.get("role") == "Head of AM" for n in z["team"]}))
+    need = max(ams, math.ceil(round(peak) / (cap / ams) - 1e-9)) if cap else None
+    yc = co.get("year")
+    return dict(goal=round(target), verdict=verdict, x=round(target / A["revenue"], 1), k=round(k, 2) if k is not None else None, forecast=round(fc),
+                ideas=best["total"] if best else None, grow=round(grow * 100) if grow is not None else None, years=years, rows=rows, acts=acts,
+                peak=round(peak), peak0=A.get("active_clients"), cap=cap, ams=ams, need=need,
+                fee_at_cap=round(target / 12 / cap) if cap else None, fee0=round((A.get("mrr_now") or 0) / A["active_clients"]) if A.get("active_clients") else None,
+                cost=yc, cost_goal=round(yc * k) if yc and k is not None else None, cpl=round(yc / lead0) if yc and lead0 else None, cost_src=co.get("src", ""),
+                hire_n=need - ams if need else None, hire_cost=round((need - ams) * co["hire_month"] * 12) if need and co.get("hire_month") else None)
+
+
+def goals(cfg, d):
+    """The plan goal and the next two round numbers above it, so the owner sees what a bigger wish costs."""
+    G = d["goal"]
+    g = G["contracted"] + G["new_sales"]
+    up = [m * 10 ** e for e in range(4, 9) for m in (1, 2, 3, 5)]
+    out = [goal_analysis(cfg, d, t) for t in [g] + [x for x in up if x >= g * 1.3][:2]]
+    return out if out[0] else []
+
+
+def decompose(cfg, d):
+    """Plan totals split into months (whole clients, months add up to the year), channels and the price of a lead."""
+    M, T, W, A = d["M"], d["tot"], d["plan_cfg"]["weeks"], d["A"]
+    money = [round(sum(v[i] for v in d["monthly"].values())) for i in range(12)]
+    # shortcut: clients are spread evenly over the year, use sign months here if a plan ever has more than two fixed-date deals
+    split = lambda n: [round(n * (i + 1) / 12) - round(n * i / 12) for i in range(12)]
+    n = {"won": M["deals"], "props": round(T["props"]), "calls": round(T["calls"]), "leads": round(T["replies"])}
+    mon = {q: split(v) for q, v in n.items()}
+    ch = [dict(name=c["name"], action=c["action"], leads=c["replies"], calls=c["calls"], props=c["props"], won=c["deals"], money=c["money"],
+               act=c["actions"], pace=round(c["f_act"])) for c in d["channels"] if c["deals"]]
+    y, F = cfg.get("costs", {}).get("year"), d.get("formula")
+    lead0 = F["leads"] if F else A.get("replies")
+    return dict(money=money, year=sum(money), n=n, mon=mon, weeks=W, ch=ch, other=[["Наявні клієнти", sum(d["monthly"]["contracted"])], ["Інші офери й апсели", round(M["upsell"] + M["mane"])]],
+                cost=y, cost_src=cfg.get("costs", {}).get("src", ""),
+                unit=[[t, v, round(y / v)] for t, v in (("Лід", lead0), ("Дзвінок", A["calls"]), ("Пропозиція", A.get("props")), ("Новий клієнт", A["new_clients"])) if v] if y else [])
+
+
 def build_target(cfg: dict) -> dict:
     """Back-solve a sales goal into deals, proposals, calls and actions per channel.
 
@@ -669,6 +740,7 @@ def build_target(cfg: dict) -> dict:
     res["scope"], vols = scope(cfg, res)
     res["nomin"] = nomin
     res["people"] = people(cfg, res, vols)
+    res["goals"], res["dec"] = goals(cfg, res), decompose(cfg, res)
     return res
 
 
@@ -718,6 +790,15 @@ def check_target(d: dict) -> None:
             if not any(c.get("chosen") for c in d.get("combos", [])): bad.append("no chosen combo: the planner must propose one way to the goal")
     if X and not d["plan_cfg"].get("cap"):
         bad.append("plan.cap: ask the owner how many clients they can serve at once")
+    E = d["dec"]
+    assert all(sum(E["mon"][q]) == E["n"][q] for q in E["n"]) and sum(E["money"]) == E["year"], "months of the decomposition != year"
+    if E["cost"] and not E["cost_src"]:
+        bad.append("costs.year without costs.src: say where the spend comes from")
+    if d["goals"]:
+        g0 = d["goals"][0]
+        same = goal_analysis({}, d, g0["forecast"])
+        assert same["k"] is None or abs(same["k"] - 1) < .02, "goal analysis is not on the base of the forecast"
+        assert goal_analysis({}, d, 5 * max(d["A"]["revenue"], g0["forecast"], g0["ideas"] or 0))["verdict"] == "Дуже важко"
     have = {r["sec"] for r in d["scope"]}
     for s in ("Бізнес", "Деманд ген", "Лідген", "Продажі", "Акаунт-менеджмент"):
         if s not in have: bad.append(f"scope: no metric in «{s}»: add scope.rows with a fact and its source, or a=null (не міряли)")
@@ -773,6 +854,11 @@ def main() -> None:
     render(data, ROOT / cfg["out"])
     if "--check" in sys.argv:
         check_page(ROOT / cfg["out"])
+    if data["goals"]:
+        g = data["goals"][0]
+        lead = next((r for r in g["rows"] if r["key"] == "leads"), None)
+        print(f"goal {usd(g['goal'])}: {g['verdict']}. x{g['x']} to point A, forecast {usd(g['forecast'])}, with ideas {usd(g['ideas']) if g['ideas'] else 'no ideas yet'}"
+              + (f", leads {lead['a']} -> {lead['b']}" if lead else "") + (f", clients at peak {g['peak']} of {g['cap']}" if g["cap"] else ""))
     print("ok", ROOT / cfg["out"])
 
 

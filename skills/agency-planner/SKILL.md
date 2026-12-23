@@ -1,6 +1,6 @@
 ---
 name: agency-planner
-description: Yearly planner for a service company. Counts point A from the company's own P&L and CRM exports, shows the forecast by month, how much is missing to the goal and which ideas close it, lets you compare scenarios with the profit formula, and says for every metric (business, demand gen, lead gen, sales, account management) where it is, where it must be and what to change, plus hours, people and whether to hire. The build stops when a conversion differs from the CRM and nobody owns the difference. Use when the user says "план на рік", "план 2027", "планувальник", "онови план", "точка А", "чи наймати", "скільки лідів треба", "yearly plan", "agency planner".
+description: Yearly planner for a service company. Counts point A from the company's own P&L and CRM exports, shows the forecast by month, how much is missing to the goal and which ideas close it, says how hard the goal is and why (leads, tasks a week, people, cost per lead), splits the plan into months, weeks and channels, lets you compare scenarios with the profit formula, and says for every metric (business, demand gen, lead gen, sales, account management) where it is, where it must be and what to change, plus hours, people and whether to hire. The build stops when a conversion differs from the CRM and nobody owns the difference. Use when the user says "план на рік", "план 2027", "планувальник", "онови план", "точка А", "чи наймати", "чи реальна ціль", "декомпозиція плану", "скільки лідів треба", "yearly plan", "agency planner".
 ---
 
 You build and keep the company's yearly plan honest. Talk to the user in their language; the page and the file headers are Ukrainian. Short sentences, in Ukrainian «ви».
@@ -43,7 +43,7 @@ It counts revenue, active clients, fee, lifetime, churn, cohorts and the convers
 
 Write the answers into `config/<slug>.json`. The shape of each block is in `config/sample.json`.
 
-1. **Goal**: revenue for the year (`goal.total`, through `start.py --goal`), margin floor (`goal.margin_floor`), margin today (`point_a.gm`, `margin`, `margin_src`).
+1. **Goal**: revenue for the year (`goal.total`, through `start.py --goal`), margin floor (`goal.margin_floor`), margin today (`point_a.gm`, `margin`, `margin_src`). Then money spent on sales and marketing for the last 12 months: `costs.year` with `costs.src` (what is inside), and the monthly pay of one more person who works with clients: `costs.hire_month`, `costs.hire_src`. Unknown = leave the field out, the page then says «не міряли».
 2. **Channels**: each channel in `plan.channels` has a `todo`. Ask how many actions a year they really do (`pace_year`), minutes per action (`min_action`; nobody knows = `null`, the page then says «не міряли»), money spent per won client for paid channels (`cac` = spend for the period / won clients), set `c1` = leads / actions × 100, check `share` (must add up to 100), delete `todo`. A new channel without history gets `ask` with what must be connected; until then it brings 0 leads into the plan, whatever conversions are typed.
 3. **Offers and limits**: `plan.managed.fee` (the fee of a new client in the plan: the fact, or the new minimum if the owner has already decided on it), `lifetime`, upsells a month (`plan.upsell.monthly`), one-off sales (`plan.mane.monthly`), the largest number of clients at once (`plan.cap`, required).
 4. **Team**: `team.zones` with the same `role` values as in the sample, hours a week per client (`team.delivery_h_per_client`), clients one person can hold (`team.risk.clients`: [comfortable, limit]). Hours unknown: leave the field out and put measuring them into the action plan.
@@ -53,7 +53,15 @@ Write the answers into `config/<slug>.json`. The shape of each block is in `conf
 8. **Action plan**: `action_plan`, starting from the chosen combo: what, how, by when, how to tell it is done. Deadlines and names come from the owner.
 9. **Optional**: `conflicts` (two sources, two numbers), `untracked` (nobody measures it), `questions`, `stoplist`, `checkpoints`, `ideas`. Empty = the page does not show the block.
 
-## 4. Build
+## 4. Say how hard the goal is
+
+`build.py` prints one line: Реально / Важко / Дуже важко. Tell the user this verdict BEFORE you talk about channels and tasks, with the reasons from `goals[0]` in `state/<slug>.json`: how many times revenue must grow and their best year so far, leads and calls a week now and needed, posts or prospects a week, clients at once against the limit and how many people that takes, what a lead costs and what the leads will cost, how much of the goal their ideas cover.
+
+- «Дуже важко» is said plainly. Do not soften it and do not lower the goal yourself: name the sum the ideas really give (`ideas`) and ask which one becomes the goal of the year.
+- «Треба» assumes that fee, conversions and lifetime stay as they are. Say so: a higher fee or longer lifetime cuts the numbers, and that is a decision with a source, not a wish.
+- The page has the same under «Аналіз цілі», with two bigger goals to compare. «Декомпозиція» splits the plan into quarters, months, weeks and channels.
+
+## 5. Build
 
 ```
 python3 planner-agent/build.py planner-agent/config/<slug>.json --check
@@ -61,7 +69,7 @@ python3 planner-agent/build.py planner-agent/config/<slug>.json --check
 
 Red check = fix the source or the config and run it again; do not show the page. The message names the field. With Chrome installed the check also opens the page and fails on a script error or a broken number; without Chrome open the page yourself and look for a red line on top. Green = open `planner-agent/out/<slug>.html` and say in three lines: the forecast, what is missing, what to do first and whether to hire.
 
-## 5. Once a month
+## 6. Once a month
 
 Add the closed month to `fact.csv`, update `report.json` and `forecast.csv`, run `start.py <slug>` and then `build.py`. Tell the user what moved.
 

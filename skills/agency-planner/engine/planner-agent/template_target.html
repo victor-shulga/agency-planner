@@ -97,6 +97,12 @@
   .rt-wide{width:max-content;margin:0 auto}
   table.scope tr.sec td{background:#EEF2F6;font:700 13px "Inter Tight",Inter,sans-serif;color:#161513;padding:8px 10px}
   td small.cv{display:block;font-size:11px;color:var(--faint)}
+  .gbtn{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:#fff;color:var(--body);border-radius:8px;padding:8px 14px;margin:0 8px 8px 0;cursor:pointer}.gbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .gv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin:8px 0 18px}@media(max-width:760px){.gv{grid-template-columns:minmax(0,1fr)}}
+  .gv .big{font:800 34px/1.1 "Inter Tight",sans-serif;color:var(--ink);margin:0 0 10px}.gv ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}.gv li{margin:0 0 8px}
+  .gb{display:grid;grid-template-columns:120px minmax(0,1fr) 74px;gap:10px;align-items:center;margin:0 0 10px;font-size:13px}.gb i{display:block;height:22px;border-radius:4px}.gb b{font:600 13px "JetBrains Mono",monospace;text-align:right;color:var(--ink)}
+  @media(max-width:640px){#rgoal table.rowcards td.n:last-child,#rdec table.rowcards td.n:last-child{text-align:right;padding-top:2px}#rgoal table.rowcards td.n:last-child::before,#rdec table.rowcards td.n:last-child::before{content:attr(data-l)}.gb{grid-template-columns:84px minmax(0,1fr) 70px}}
+  .cmp i{display:block;height:9px;border-radius:2px;margin:2px 0;min-width:2px}
   .ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
   .idea{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#F8FAFC}
   .idea b{display:block;color:var(--ink);font:600 14.5px/1.3 Inter,sans-serif;margin:6px 0 4px}
@@ -205,6 +211,8 @@
     <div class="logo" id="logo"></div>
   </header>
   <section class="rtree" id="rgap"></section>
+  <section class="rtree" id="rgoal"></section>
+  <section class="rtree" id="rdec"></section>
   <section class="rtree" id="rsim"></section>
   <section class="rtree" id="rtree"></section>
   <section class="rtree" id="rflow"></section>
@@ -554,6 +562,41 @@ $('#sub').innerHTML=`${L.goal_who}: ${usd(G.new_sales)} нових продаж�
   (!(D.checkpoints||[]).length?'':`<h3>Контрольні точки по кварталах</h3><table class="rowcards"><thead><tr><th>Квартал</th><th class="n">Клієнтів разом</th><th>Що має бути</th><th>Якщо ні</th></tr></thead><tbody>`+
   (D.checkpoints||[]).map((x,i)=>{const qm=(i+1)*3,fs=(D.channels.flatMap(c=>c.fs_sign||[])).filter(m=>m<=qm).length,n=fs+Math.round(M.managed_deals*qm/12);return `<tr data-act><td class="k">${esc(x.q)}<small class="cv">до ${esc(x.date)}</small></td><td class="n"><b>${n}</b><small class="cv">з ${M.deals}${G.fs_logos?', FS '+fs:''}</small></td><td>${esc(x.check)}</td><td>${esc(x.else)}</td></tr>`}).join('')+'</tbody></table>');})();
 
+{const pl=(n,a,b,c)=>{const t=n%10,h=n%100;return nf(n)+' '+(t==1&&h!=11?a:t>1&&t<5&&(h<12||h>14)?b:c)},x1=v=>'×'+nf(v,v<10?1:0),inf=(t,l)=>`<button class="info-btn" type="button" aria-label="${l||'Як рахував'}">i<span class="info-pop">${t}</span></button>`;
+ const GS=D.goals||[],E=D.dec,W=E.weeks,kk=v=>Math.abs(v)>=1e6?'$'+nf(v/1e6,2)+'M':Math.abs(v)>=1e4?'$'+nf(v/1000,1)+'K':usd(Math.round(v)),pw=n=>!n?'—':W/n<1.5?nf(Math.round(n/W)):`1 на ${nf(Math.round(W/n))} тиж`;
+ if(!GS.length)$('#rgoal').remove();else{
+  const F=D.formula,draw=n=>{const g=GS[n],bad=g.verdict!=='Реально',lead=g.rows.find(r=>r.key==='leads'),call=g.rows.find(r=>r.key==='calls'),post=g.acts.slice().sort((a,b)=>b.b-a.b)[0],why=[];
+   if(g.x>1)why.push(`Дохід має вирости у ${nf(g.x,1)} раза за рік.`+(g.grow!=null?` Ваш найбільший ріст за рік: ${g.grow>0?'+':''}${g.grow}%.`:'')+(g.years>1?` Таким темпом ${kk(g.goal)} буде через ${pl(g.years,'рік','роки','років')}.`:''));
+   if(lead&&lead.b>lead.a)why.push(`Лідів треба ${nf(lead.b)} на рік, було ${nf(lead.a)}.`+(call?` Дзвінків: ${pw(call.b)} на тиждень, було ${pw(call.a)}.`:''));
+   if(post&&post.b>post.a)why.push(`${esc(post.name)}, ${esc(post.action)}: ${pw(post.b)} на тиждень, зараз ${pw(post.a)}.`);
+   if(g.cap&&g.peak>g.cap)why.push(`Одночасно буде ${pl(g.peak,'клієнт','клієнти','клієнтів')}, а ваша ємність ${g.cap}. Щоб їх вести, потрібно ще ${pl(g.hire_n,'людина','людини','людей')}.`);
+   if(g.cap&&g.fee_at_cap>g.fee0*1.05)why.push(`Без найму середній чек мав би бути ${usd(g.fee_at_cap)} на місяць у всіх ${g.cap} клієнтів, зараз ${usd(g.fee0)}.`);
+   if(g.cost&&g.cost_goal>g.cost)why.push(`Лід коштує ${usd(g.cpl)}. За такої ціни витрати на ліди виростуть з ${kk(g.cost)} до ${kk(g.cost_goal)} на рік.`+(g.hire_n?(g.hire_cost?` Нові люди: ще ${kk(g.hire_cost)}.`:' Зарплати нових людей сюди не входять: ставку не вказано.'):''));
+   if(!g.cost)why.push('Скільки коштує лід, невідомо: дайте витрати на продажі й маркетинг за рік.');
+   if(g.ideas&&bad)why.push(`Ваші ідеї разом з прогнозом дають ${kk(g.ideas)}, це ${Math.floor(g.ideas/g.goal*100)}% цілі.`);
+   const mx=Math.max(g.goal,A.revenue),bar=(t,v,c)=>`<div class="gb"><span>${t}</span><span><i style="width:${v/mx*100}%;background:${c}"></i></span><b>${kk(v)}</b></div>`;
+   const R=g.rows.map(r=>[r.name,r.a,r.b,r.plan,1]).concat(g.cap?[['Клієнтів одночасно, пік',g.peak0,g.peak,Math.round(M.active_peak),0]]:[],g.cost?[['Витрати на ліди'+inf(esc(g.cost_src),'Звідки цифра'),g.cost,g.cost_goal,null,2]]:[]);
+   const tr=(nm,a,b,p,w)=>{const f=w===2?kk:nf,m=Math.max(a,b)||1;return `<tr><td class="k">${nm}</td><td class="n">${f(a)}</td><td class="n"><b>${f(b)}</b>${w===1?`<small class="cv">${pw(b)}${b/W>=1?' на тиж':''}</small>`:''}</td><td class="cmp"><i style="width:${a/m*100}%;background:#7D8A99"></i><i style="width:${b/m*100}%;background:${ACC}"></i></td><td class="n">${a?x1(b/a):'—'}</td>${n?'':`<td class="n">${p==null?'—':f(p)}</td>`}</tr>`};
+   return `<div class="gp"${n?' hidden':''}><h2>Аналіз цілі: ${kk(g.goal)} за ${G.year}${inf(`«Реально» = прогноз без змін уже дає ціль. «Важко» = ціль закривають ваші ідеї (з похибкою 5%) і клієнти влазять в ємність. «Дуже важко» = навіть з ідеями ціль не сходиться або не вистачає ємності. «Треба» = скільки всього робити, якщо чек, конверсії й утримання лишаться як у точці А (${esc(A.period)}), а гроші ростуть лише новими клієнтами. Нові клієнти = ті, хто платить щомісяця.`)}</h2>
+   <div style="margin:12px 0 6px">${GS.map((q,i)=>`<button type="button" class="gbtn${i===n?' on':''}" data-g="${i}">${kk(q.goal)}${i?'':' · ваша ціль'}</button>`).join('')}</div>
+   <div class="gv"><div><p class="big" style="color:${g.verdict==='Дуже важко'?'#C24235':bad?'#161513':'#2D5A4A'}">${g.verdict}</p>${bar('Точка А',A.revenue,'#7D8A99')}${bar('Прогноз',g.forecast,'#3D3D3A')}${g.ideas?bar('З ідеями',g.ideas,'#2D5A4A'):''}${bar('Ціль',g.goal,ACC)}</div>
+   <div><h3 style="margin:0 0 8px">${bad?'Чому, якщо чек і конверсії лишаться як зараз':'Чому'}</h3><ul>${why.map(w=>`<li>${w}</li>`).join('')}</ul></div></div>
+   ${R.length?`<h3>Скільки всього треба${n||!F?'':inf(`Чому за планом менше: новий клієнт у плані платить ${usd(D.plan_cfg.managed.fee)} на місяць замість ${usd(F.chk0)}, наявні дають ${kk(G.contracted)} замість ${kk(F.base.keep)} за історією, інші офери й апсели додають ${kk(M.upsell+M.mane)}. Якщо чек або утримання не зміняться, працює колонка «Треба».`)}</h3>
+   <table class="rowcards"><thead><tr><th>За рік</th><th class="n">Точка А</th><th class="n">Треба</th><th style="width:28%"></th><th class="n">Разів</th>${n?'':'<th class="n">За планом</th>'}</tr></thead><tbody>${R.map(r=>tr(...r)).join('')}</tbody></table>
+   <h3>Задачі по каналах${inf('Скільки дій на тиждень дає потрібну кількість лідів, якщо кожна дія приносить стільки ж, скільки зараз. Канали, які ще не дали лідів, сюди не входять.')}</h3>
+   <table class="rowcards"><thead><tr><th>Канал</th><th>Дія</th><th class="n">Зараз на тиж</th><th class="n">Треба на тиж</th><th class="n">Треба на рік</th></tr></thead><tbody>${g.acts.map(a=>`<tr><td class="k">${esc(a.name)}</td><td>${esc(a.action)}</td><td class="n">${pw(a.a)}</td><td class="n"><b>${pw(a.b)}</b></td><td class="n">${nf(a.b)}</td></tr>`).join('')}</tbody></table>`:''}</div>`;};
+  $('#rgoal').innerHTML=GS.map((_,i)=>draw(i)).join('');const ps=[...$('#rgoal').children];$('#rgoal').addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(b)ps.forEach((p,i)=>p.hidden=i!==+b.dataset.g)});}
+ // plan totals down to a week, a month, a channel and a dollar
+ const N=E.n,Q=[['Нові клієнти','won'],['Пропозиції','props'],['Дзвінки','calls'],['Ліди','leads']],P1=(n,w)=>{const v=n*w/W;return v>=1||W/n<1.5?nf(Math.max(1,Math.round(v))):n?`1 на ${nf(Math.round(W/n))} тиж`:'—'},sum=(a,i,j)=>a.slice(i,j).reduce((x,y)=>x+y,0);
+ let cum=0;const row=(t,i,j,b)=>`<tr${b?' style="background:#EEF2F6;font-weight:700"':''}><td class="k">${t}</td><td class="n">${kk(sum(E.money,i,j))}</td><td class="n">${kk(sum(E.money,0,j))}</td>${Q.map(q=>`<td class="n">${nf(sum(E.mon[q[1]],i,j))}</td>`).join('')}</tr>`;
+ const ms=D.monthly,lgd=[['#3D3D3A','наявні клієнти'],['#2D5A4A','нові клієнти'],['#7D8A99','інші офери й апсели']];
+ $('#rdec').innerHTML=`<h2>Декомпозиція: ${kk(E.year)} за ${G.year}${inf('План, розкладений на місяці, тижні й канали. Кількість лідів, дзвінків і пропозицій = мінімум, потрібний під план. Клієнти розкладені по року рівно й лише цілими числами. Разом трохи більше за ціль, бо останній клієнт не ділиться навпіл.')}</h2>
+ <table class="rowcards"><thead><tr><th></th><th class="n">Рік</th><th class="n">Квартал</th><th class="n">Місяць</th><th class="n">Тиждень</th></tr></thead><tbody><tr><td class="k">Дохід</td><td class="n"><b>${kk(E.year)}</b></td><td class="n">${kk(E.year/4)}</td><td class="n">${kk(E.year/12)}</td><td class="n">${kk(E.year/W)}</td></tr>${Q.map(q=>`<tr><td class="k">${q[0]}</td><td class="n"><b>${nf(N[q[1]])}</b></td><td class="n">${P1(N[q[1]],W/4)}</td><td class="n">${P1(N[q[1]],W/12)}</td><td class="n">${P1(N[q[1]],1)}</td></tr>`).join('')}</tbody></table>
+ <h3>По місяцях</h3>${bars(E.money.map((v,i)=>({label:MON[i],parts:[[ms.contracted[i],'#3D3D3A'],[ms.managed[i]+ms.fs[i],'#2D5A4A'],[ms.upsell[i]+ms.mane[i],'#7D8A99']]})),{fmt:kk,legend:lgd.map(l=>`<span><i style="background:${l[0]}"></i>${l[1]}</span>`).join('')})}
+ <table class="rowcards"><thead><tr><th>Період</th><th class="n">Дохід</th><th class="n">З початку року</th>${Q.map(q=>`<th class="n">${q[0]}</th>`).join('')}</tr></thead><tbody>${[0,1,2,3].map(q=>[0,1,2].map(m=>row(MON[q*3+m],q*3+m,q*3+m+1)).join('')+row((q+1)+' квартал',q*3,q*3+3,1)).join('')}</tbody></table>
+ <h3>По каналах</h3><table class="rowcards"><thead><tr><th>Канал</th><th class="n">Дохід</th><th class="n">Клієнти</th><th class="n">Пропозиції</th><th class="n">Дзвінки</th><th class="n">Ліди</th><th class="n">Дій на рік</th><th class="n">Ваш темп</th></tr></thead><tbody>${E.ch.map(c=>`<tr${c.pace<c.act?' data-act':''}><td class="k">${esc(c.name)}<small class="cv">${esc(c.action)}</small></td><td class="n"><b>${kk(c.money)}</b></td><td class="n">${c.won}</td><td class="n">${c.props}</td><td class="n">${c.calls}</td><td class="n">${c.leads}</td><td class="n">${nf(c.act)}</td><td class="n"${c.pace<c.act?' style="color:#C24235"':''}>${nf(c.pace)}</td></tr>`).join('')}${E.other.map(o=>`<tr><td class="k">${o[0]}</td><td class="n"><b>${kk(o[1])}</b></td>${'<td class="n">—</td>'.repeat(6)}</tr>`).join('')}</tbody></table>
+ <h3>Скільки коштує лід і клієнт${E.cost?inf(`Витрати ${kk(E.cost)} за рік, поділені на кількість у точці А. ${esc(E.cost_src)}`):''}</h3>${E.cost?`<table class="rowcards"><thead><tr><th></th><th class="n">Було за рік</th><th class="n">Ціна одного</th></tr></thead><tbody>${E.unit.map(u=>`<tr><td class="k">${u[0]}</td><td class="n">${nf(u[1])}</td><td class="n"><b>${usd(u[2])}</b></td></tr>`).join('')}</tbody></table>`:'<p class="small" style="color:#C24235">Не міряли. Потрібні витрати на продажі й маркетинг за рік з P&L.</p>'}`;}
+
 function need(a,p){ if(a==null||p==null||!a) return '<span class="need eq">—</span>'; const r=p/a;
   if(r>=1.15) return `<span class="need up">×${nf(r,1)}</span>`; if(r<=0.87) return `<span class="need ok">запас ×${nf(a/p,1)}</span>`; return '<span class="need eq">≈ так само</span>';}
 const tag=(t,c)=>`<span class="tag ${c}">${t}</span>`;
@@ -664,8 +707,8 @@ document.querySelectorAll('p.lead,p.src').forEach(p=>{if(p.textContent.trim().le
 <script>
 /* Бокова панель як у контент-системі: один блок на екрані, меню перемикає. */
 (function(){const W=document.querySelector('.wrap');if(!W||document.querySelector('.side'))return;
- const NM={rgap:'План та ідеї',rsim:'Формула і сценарії',rscn:'Сценарії',rfc:'Прогноз по місяцях',rtree:'Звідки ціль',rflow:'Воронка',rchg:'Що змінити'};
- const GR=[['План',['rgap','rflow','rsim','rscn','rfc','rchg','rtree']],['Блоки',null]];
+ const NM={rgap:'План та ідеї',rgoal:'Аналіз цілі',rdec:'Декомпозиція',rsim:'Формула і сценарії',rscn:'Сценарії',rfc:'Прогноз по місяцях',rtree:'Звідки ціль',rflow:'Воронка',rchg:'Що змінити'};
+ const GR=[['План',['rgap','rgoal','rdec','rflow','rsim','rscn','rfc','rchg','rtree']],['Блоки',null]];
  const bl=document.getElementById('blocks');
  const ss=[...W.querySelectorAll(':scope > section'),...(bl?bl.querySelectorAll(':scope > section'):[])].filter(x=>x.id&&x.innerHTML.trim());
  const lab=x=>x.dataset.nm||NM[x.id]||((x.querySelector('h2')||{}).textContent||x.id).replace(/\s+/g,' ').trim().slice(0,32);

@@ -6,8 +6,11 @@ A Claude skill that builds a yearly plan for a service company from its own P&L 
 
 1. **Point A is counted, not guessed.** `start.py` reads the exports and counts revenue, fee, churn, client lifetime, cohorts and the conversions of every channel.
 2. **Interview.** Claude asks about the goal, channels, offers, team and your own ideas, one topic at a time.
-3. **Plan page.** Forecast by month, the gap to the goal, priced ideas, profit formula with scenarios, point A → point B for every metric, hours, people and whether to hire, action plan.
-4. **Check.** The build stops when a conversion does not match the CRM and nobody wrote down why. A channel without data brings zero leads into the plan.
+3. **Goal check.** Before any channel is discussed, Claude says whether the goal is realistic, hard or very hard, and why: growth against your best year, leads, calls and tasks a week, clients at once, what a lead costs.
+4. **Plan page.** Forecast by month, the gap to the goal, the goal split into quarters, months, weeks and channels, priced ideas, profit formula with scenarios, point A → point B for every metric, hours, people and whether to hire, action plan.
+5. **Check.** The build stops when a conversion does not match the CRM and nobody wrote down why. A channel without data brings zero leads into the plan.
+
+![Goal check: verdict, reasons and what it takes](docs/goal.png)
 
 The agency on the screenshots and all its numbers are invented.
 
