@@ -47,6 +47,9 @@
   .nd-f ol i{font-style:normal}.nd-f ol em{font:600 11.5px 'JetBrains Mono',monospace;font-style:normal;color:var(--ink)}
   .nd-f ol li:last-child em{color:var(--acc)}
   .nd small{display:block;font-size:11.5px;color:var(--text);margin-top:3px;line-height:1.3}
+  /* one row = one level: a single child keeps the same drop as siblings, blocks of a row share their size */
+  .rt ul ul:has(>li:only-child){padding-top:36px}.rt ul ul:has(>li:only-child)::before{height:36px}
+  .rt li>.nd-f:not(.nd-tot){width:168px}.rt>ul>li>ul>li>.nd{min-width:168px;min-height:154px}
   .r-cbdo{background:var(--ink);border-color:var(--ink)}.r-cbdo b,.r-cbdo span,.r-cbdo small{color:#fff}
   .r-sales{background:var(--amber-soft);border-color:var(--amber)}
   .tiewrap{overflow-x:auto;margin:14px 0 4px}.tie{width:100%;min-width:900px;height:auto;display:block}
@@ -270,7 +273,7 @@ $('#sub').innerHTML=`${L.goal_who}: ${usd(G.new_sales)} нових продаж�
      <ul>
       ${out.length?'':'<!--'}<li>${nd('r-out','Аутбаунд',usdk(sm(out)),cl(nO)+(out.some(c=>c.fs)?' · FS '+out.reduce((t,c)=>t+c.fs,0):''))}<ul>${out.map(c=>leaf(c,'r-out')).join('')}</ul></li>${out.length?'':'-->'}
       <li>${nd('r-mkt','Інбаунд',usdk(sm(inb)+inb.reduce((t,c)=>t+xc(c),0)),cl(nI))}<ul>${inb.map(c=>leaf(c,'r-mkt')).join('')}</ul></li>
-      ${ref?leaf(ref,'r-ref'):''}
+      ${ref?`<li>${nd('r-ref',esc(ref.name),usdk(ref.money+xc(ref)),cl(ref.deals))}<ul>${leaf(ref,'r-ref').replace(/<b>.*?<\/b>/,'<b>Інтро клієнтів</b>')}</ul></li>`:''}
       ${xn&&!L.core?xleaf:''}  <!-- with L.core courses/audits live only in the offers branch -->
      </ul></li>
     ${L.core?`${mleaf('r-am','Наявні клієнти',rec,(L.base_split||[]).map(x=>[x.name,usdk(x.usd)]))}${PR?mleaf('r-mkt','Підписка на продукти',PR,((M.offers||[]).find(o=>/Підписка/.test(o.name))||{rows:[]}).rows.filter(r=>r[0]!=='2026').concat([['канали','окремо']])):''}`:`<li>${nd('r-am','Повторювана',usdk(rec),'наявні клієнти')}

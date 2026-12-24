@@ -203,19 +203,19 @@
    {
     "id": "catalog",
     "name": "Каталоги",
-    "share": 25,
+    "share": 17,
     "action": "заявка з каталогу",
     "c1": 40.0,
-    "c2": 75,
-    "c_prop": 50,
-    "c_win": 44,
+    "c2": 79,
+    "c_prop": 55,
+    "c_win": 50,
     "cac": 0,
     "min_action": 15,
     "group": "inbound",
     "role": "Head of Marketing",
-    "fact": "2026: 24 лідів, 18 дзвінків, 9 пропозицій, 4 клієнтів",
+    "fact": "2026: 14 лідів, 11 дзвінків, 6 пропозицій, 3 клієнтів",
     "assumed": "темп 2027 такий самий, як у 2026",
-    "pace_year": 60,
+    "pace_year": 35,
     "pace_src": "темп 2026",
     "report": [
      "CATALOG"
@@ -223,8 +223,30 @@
     "top": {}
    },
    {
+    "id": "seo",
+    "name": "SEO",
+    "share": 8,
+    "action": "стаття",
+    "c1": 20.83,
+    "c2": 70,
+    "c_prop": 43,
+    "c_win": 33,
+    "cac": 0,
+    "min_action": 240,
+    "group": "inbound",
+    "role": "Head of Marketing",
+    "fact": "2026: 10 лідів, 7 дзвінків, 3 пропозицій, 1 клієнтів",
+    "assumed": "темп 2027 такий самий, як у 2026",
+    "pace_year": 48,
+    "pace_src": "темп 2026",
+    "report": [
+     "SEO"
+    ],
+    "top": {}
+   },
+   {
     "id": "li_content",
-    "name": "LinkedIn",
+    "name": "СММ (LinkedIn, X)",
     "share": 10,
     "action": "пост",
     "c1": 13.89,
@@ -567,7 +589,7 @@
    },
    {
     "zone": "Маркетинг",
-    "sub": "пости, каталоги",
+    "sub": "пости, каталоги, SEO",
     "stage": "Впізнаваність",
     "role": "Head of Marketing",
     "owner": "Ірина",
