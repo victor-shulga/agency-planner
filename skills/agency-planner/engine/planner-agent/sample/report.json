@@ -3,180 +3,228 @@
   "2026Q1": {
    "deals_opened": {
     "REFERRAL": 3,
-    "OUTBOUND": 7,
-    "CATALOG": 2,
+    "CONTENT": 2,
     "SEO": 1,
-    "CONTENT": 3
+    "AI": 0,
+    "EVENT": 1,
+    "CATALOG": 1,
+    "OUTBOUND": 7
    },
    "proposals": {
     "REFERRAL": 2,
-    "OUTBOUND": 3,
-    "CATALOG": 1,
+    "CONTENT": 1,
     "SEO": 0,
-    "CONTENT": 1
+    "AI": 0,
+    "EVENT": 0,
+    "CATALOG": 0,
+    "OUTBOUND": 3
    },
    "won": {
     "REFERRAL": 1,
-    "OUTBOUND": 0,
-    "CATALOG": 0,
+    "CONTENT": 0,
     "SEO": 0,
-    "CONTENT": 0
+    "AI": 0,
+    "EVENT": 0,
+    "CATALOG": 0,
+    "OUTBOUND": 0
    }
   },
   "2026Q2": {
    "deals_opened": {
     "REFERRAL": 4,
-    "OUTBOUND": 8,
-    "CATALOG": 3,
-    "SEO": 2,
-    "CONTENT": 3
+    "CONTENT": 3,
+    "SEO": 1,
+    "AI": 1,
+    "EVENT": 1,
+    "CATALOG": 2,
+    "OUTBOUND": 8
    },
    "proposals": {
     "REFERRAL": 3,
-    "OUTBOUND": 3,
-    "CATALOG": 2,
+    "CONTENT": 1,
     "SEO": 1,
-    "CONTENT": 1
+    "AI": 1,
+    "EVENT": 1,
+    "CATALOG": 1,
+    "OUTBOUND": 3
    },
    "won": {
     "REFERRAL": 2,
-    "OUTBOUND": 1,
-    "CATALOG": 1,
+    "CONTENT": 0,
     "SEO": 0,
-    "CONTENT": 0
+    "AI": 0,
+    "EVENT": 0,
+    "CATALOG": 0,
+    "OUTBOUND": 1
    }
   },
   "2026Q3": {
    "deals_opened": {
     "REFERRAL": 4,
-    "OUTBOUND": 7,
-    "CATALOG": 3,
-    "SEO": 2,
-    "CONTENT": 3
+    "CONTENT": 2,
+    "SEO": 1,
+    "AI": 1,
+    "EVENT": 1,
+    "CATALOG": 2,
+    "OUTBOUND": 7
    },
    "proposals": {
     "REFERRAL": 2,
-    "OUTBOUND": 3,
+    "CONTENT": 1,
+    "SEO": 0,
+    "AI": 0,
+    "EVENT": 0,
     "CATALOG": 1,
-    "SEO": 1,
-    "CONTENT": 1
+    "OUTBOUND": 3
    },
    "won": {
     "REFERRAL": 1,
-    "OUTBOUND": 0,
-    "CATALOG": 1,
+    "CONTENT": 0,
     "SEO": 0,
-    "CONTENT": 0
+    "AI": 0,
+    "EVENT": 0,
+    "CATALOG": 0,
+    "OUTBOUND": 0
    }
   },
   "2026Q4": {
    "deals_opened": {
     "REFERRAL": 4,
-    "OUTBOUND": 8,
-    "CATALOG": 3,
+    "CONTENT": 3,
     "SEO": 2,
-    "CONTENT": 3
+    "AI": 1,
+    "EVENT": 2,
+    "CATALOG": 2,
+    "OUTBOUND": 8
    },
    "proposals": {
     "REFERRAL": 3,
-    "OUTBOUND": 3,
-    "CATALOG": 2,
+    "CONTENT": 2,
     "SEO": 1,
-    "CONTENT": 2
+    "AI": 1,
+    "EVENT": 1,
+    "CATALOG": 1,
+    "OUTBOUND": 3
    },
    "won": {
     "REFERRAL": 2,
-    "OUTBOUND": 1,
-    "CATALOG": 1,
+    "CONTENT": 1,
     "SEO": 1,
-    "CONTENT": 1
+    "AI": 1,
+    "EVENT": 1,
+    "CATALOG": 1,
+    "OUTBOUND": 1
    }
   }
  },
  "leadsBySource": {
   "2026-01": {
    "REFERRAL": 1,
-   "OUTBOUND": 4,
-   "CATALOG": 1,
+   "CONTENT": 1,
    "SEO": 0,
-   "CONTENT": 1
+   "AI": 0,
+   "EVENT": 0,
+   "CATALOG": 0,
+   "OUTBOUND": 4
   },
   "2026-02": {
    "REFERRAL": 2,
-   "OUTBOUND": 4,
-   "CATALOG": 1,
+   "CONTENT": 1,
    "SEO": 1,
-   "CONTENT": 2
+   "AI": 0,
+   "EVENT": 1,
+   "CATALOG": 1,
+   "OUTBOUND": 4
   },
   "2026-03": {
    "REFERRAL": 1,
-   "OUTBOUND": 4,
-   "CATALOG": 1,
+   "CONTENT": 2,
    "SEO": 1,
-   "CONTENT": 2
+   "AI": 1,
+   "EVENT": 0,
+   "CATALOG": 1,
+   "OUTBOUND": 4
   },
   "2026-04": {
    "REFERRAL": 2,
-   "OUTBOUND": 4,
+   "CONTENT": 1,
+   "SEO": 0,
+   "AI": 0,
+   "EVENT": 1,
    "CATALOG": 1,
-   "SEO": 1,
-   "CONTENT": 1
+   "OUTBOUND": 4
   },
   "2026-05": {
    "REFERRAL": 1,
-   "OUTBOUND": 4,
-   "CATALOG": 1,
+   "CONTENT": 1,
    "SEO": 1,
-   "CONTENT": 2
+   "AI": 0,
+   "EVENT": 0,
+   "CATALOG": 1,
+   "OUTBOUND": 4
   },
   "2026-06": {
    "REFERRAL": 2,
-   "OUTBOUND": 4,
-   "CATALOG": 2,
+   "CONTENT": 2,
    "SEO": 1,
-   "CONTENT": 2
+   "AI": 1,
+   "EVENT": 1,
+   "CATALOG": 1,
+   "OUTBOUND": 4
   },
   "2026-07": {
    "REFERRAL": 1,
-   "OUTBOUND": 4,
-   "CATALOG": 1,
+   "CONTENT": 1,
    "SEO": 0,
-   "CONTENT": 1
+   "AI": 0,
+   "EVENT": 0,
+   "CATALOG": 0,
+   "OUTBOUND": 4
   },
   "2026-08": {
    "REFERRAL": 2,
-   "OUTBOUND": 4,
-   "CATALOG": 1,
+   "CONTENT": 1,
    "SEO": 1,
-   "CONTENT": 2
+   "AI": 0,
+   "EVENT": 1,
+   "CATALOG": 1,
+   "OUTBOUND": 4
   },
   "2026-09": {
    "REFERRAL": 1,
-   "OUTBOUND": 4,
-   "CATALOG": 1,
+   "CONTENT": 2,
    "SEO": 1,
-   "CONTENT": 2
+   "AI": 1,
+   "EVENT": 0,
+   "CATALOG": 1,
+   "OUTBOUND": 4
   },
   "2026-10": {
    "REFERRAL": 2,
-   "OUTBOUND": 4,
+   "CONTENT": 1,
+   "SEO": 0,
+   "AI": 0,
+   "EVENT": 1,
    "CATALOG": 1,
-   "SEO": 1,
-   "CONTENT": 1
+   "OUTBOUND": 4
   },
   "2026-11": {
    "REFERRAL": 1,
-   "OUTBOUND": 4,
-   "CATALOG": 1,
+   "CONTENT": 1,
    "SEO": 1,
-   "CONTENT": 2
+   "AI": 0,
+   "EVENT": 0,
+   "CATALOG": 1,
+   "OUTBOUND": 4
   },
   "2026-12": {
    "REFERRAL": 2,
-   "OUTBOUND": 4,
-   "CATALOG": 2,
+   "CONTENT": 2,
    "SEO": 1,
-   "CONTENT": 2
+   "AI": 1,
+   "EVENT": 1,
+   "CATALOG": 1,
+   "OUTBOUND": 4
   }
  }
 }
